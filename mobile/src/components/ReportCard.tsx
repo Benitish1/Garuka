@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
 import { photoSource } from '@/lib/api';
 import { CATEGORY_ICONS, type Category } from '@/lib/catalog';
-import { font, radius, space, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/appearance';
+import { font, radius, space } from '@/lib/theme';
 
 export type CardStatus = 'pending' | 'sending' | 'failed' | 'open' | 'returned' | 'closed';
 
@@ -16,7 +17,7 @@ const STATUS_ICON = {
   closed: 'archive-outline',
 } as const;
 
-export function ReportCard({ kind, category, categoryOther, subtitle, status, thumb, localThumb, onPress }: {
+export function ReportCard({ kind, category, categoryOther, subtitle, status, thumb, localThumb, matchCount, onPress }: {
   kind: 'lost' | 'found';
   category: string;
   categoryOther?: string | null;
@@ -24,6 +25,7 @@ export function ReportCard({ kind, category, categoryOther, subtitle, status, th
   status: CardStatus;
   thumb?: string;
   localThumb?: string;
+  matchCount?: number;
   onPress?: () => void;
 }) {
   const { t } = useTranslation();
@@ -59,6 +61,12 @@ export function ReportCard({ kind, category, categoryOther, subtitle, status, th
           <MaterialCommunityIcons name={STATUS_ICON[status]} size={16} color={statusColor} />
           <Text style={{ color: statusColor, fontSize: font.small, fontWeight: '600' }}>{t(`status.${status}`)}</Text>
         </View>
+        {matchCount ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <MaterialCommunityIcons name="star-circle" size={16} color={c.success} />
+            <Text style={{ color: c.success, fontSize: font.small, fontWeight: '800' }}>{t('match.count', { n: matchCount })}</Text>
+          </View>
+        ) : null}
       </View>
       {onPress ? <MaterialCommunityIcons name="chevron-right" size={24} color={c.textMuted} /> : null}
     </Pressable>

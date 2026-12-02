@@ -10,7 +10,8 @@ import { useAuth } from '@/lib/auth';
 import { PRIVATE_PHOTO_CATEGORIES, type Category, type TripType } from '@/lib/catalog';
 import { enqueue } from '@/lib/outbox';
 import type { LocalPhoto } from '@/lib/photos';
-import { space, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/appearance';
+import { space } from '@/lib/theme';
 import type { GeoPoint } from '@/lib/types';
 
 const STEPS = 3;

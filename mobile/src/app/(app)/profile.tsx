@@ -5,13 +5,16 @@ import { Alert, View } from 'react-native';
 import { TRANSPORT_ICONS } from '@/components/transport';
 import { Body, Button, ErrorText, Field, Label, Screen, Tile } from '@/components/ui';
 import { currentLanguage, LANGUAGES } from '@/i18n';
+import { Chip, ChipRow } from '@/components/forms';
 import { errorKey } from '@/lib/api';
+import { useAppearance, type ThemePref } from '@/lib/appearance';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/lib/theme';
 
 export default function Profile() {
   const { t } = useTranslation();
   const { user, updateUser, chooseLanguage, logout, deleteAccount } = useAuth();
+  const { pref, setPref } = useAppearance();
   const [name, setName] = useState(user?.name ?? '');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,6 +88,15 @@ export default function Profile() {
         {LANGUAGES.map((l) => (
           <Tile key={l.code} icon="translate" title={l.label} selected={currentLanguage() === l.code} onPress={() => run(() => chooseLanguage(l.code))} />
         ))}
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Label>{t('profile.appearance')}</Label>
+        <ChipRow>
+          {(['system', 'light', 'dark'] as ThemePref[]).map((m) => (
+            <Chip key={m} icon={m === 'system' ? 'cellphone-cog' : m === 'light' ? 'white-balance-sunny' : 'weather-night'} label={t(`profile.theme.${m}`)} selected={pref === m} onPress={() => setPref(m)} />
+          ))}
+        </ChipRow>
       </View>
 
       <ErrorText>{error}</ErrorText>

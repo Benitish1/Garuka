@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useStackOptions } from '@/components/stackOptions';
+import { AppearanceProvider, useIsDark } from '@/lib/appearance';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { OutboxSync } from '@/lib/sync';
 
@@ -46,15 +47,21 @@ function RootStack() {
   );
 }
 
+function ThemedStatusBar() {
+  return <StatusBar style={useIsDark() ? 'light' : 'dark'} />;
+}
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <SplashController />
-        <OutboxSync />
-        <StatusBar style="auto" />
-        <RootStack />
-      </AuthProvider>
+      <AppearanceProvider>
+        <AuthProvider>
+          <SplashController />
+          <OutboxSync />
+          <ThemedStatusBar />
+          <RootStack />
+        </AuthProvider>
+      </AppearanceProvider>
     </SafeAreaProvider>
   );
 }

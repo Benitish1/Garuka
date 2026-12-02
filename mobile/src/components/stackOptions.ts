@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/appearance';
 
 /** Header styling shared by every Stack in the app. */
 export function useStackOptions() {

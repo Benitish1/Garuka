@@ -1,4 +1,3 @@
-import { useColorScheme } from 'react-native';
 
 // High-contrast palettes (NFR-7). Primary green = "found/returned", accent amber = "lost".
 const light = {
@@ -30,10 +29,7 @@ const dark: typeof light = {
 };
 
 export type Theme = typeof light;
-
-export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? dark : light;
-}
+export const palettes = { light, dark };
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 export const radius = { md: 12, lg: 20 };

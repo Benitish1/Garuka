@@ -62,6 +62,7 @@ export interface LostReport extends ReportBase {
   marks: string | null;
   lostAt: string;
   secretDetail: string | null;
+  matchCount: number;
 }
 
 export interface FoundReport extends ReportBase {
@@ -85,4 +86,31 @@ export interface Station {
   lat: number;
   lng: number;
   distanceM: number | null;
+}
+
+/** What anyone may see of a found item (FR-13). */
+export interface PublicFound {
+  kind: 'found';
+  id: string;
+  category: string;
+  categoryOther: string | null;
+  photos: Photo[];
+  photosHidden: boolean;
+  tripType: string;
+  route: string;
+  approxLocation: GeoPoint | null;
+  foundOn: string; // YYYY-MM-DD
+  handoverStation: { id: string; name: string } | null;
+  status: ReportStatus;
+}
+
+export interface Match {
+  id: string;
+  lostId: string;
+  score: number;
+  level: 'strong' | 'possible';
+  reasons: string[];
+  status: 'suggested' | 'claimed';
+  createdAt: string;
+  found: PublicFound;
 }

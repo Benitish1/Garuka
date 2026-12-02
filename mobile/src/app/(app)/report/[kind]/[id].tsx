@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
@@ -82,6 +82,13 @@ export default function ReportDetail() {
       <Stack.Screen options={{ title: t(`kind.${report.kind}`) }} />
       <Title>{title}</Title>
       <Body muted>{t(`status.${report.status}`)}</Body>
+      {report.kind === 'lost' && report.status === 'open' ? (
+        <Button
+          icon="star-circle"
+          title={report.matchCount ? t('match.see', { n: report.matchCount }) : t('match.seeNone')}
+          onPress={() => router.push({ pathname: '/matches/[lostId]', params: { lostId: report.id } })}
+        />
+      ) : null}
 
       {report.photos.length ? (
         <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>

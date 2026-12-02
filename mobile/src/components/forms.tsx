@@ -9,7 +9,8 @@ import { api, photoSource } from '@/lib/api';
 import { CATEGORIES, CATEGORY_ICONS, MAX_PHOTOS, TRIP_ICONS, TRIP_TYPES, type Category, type TripType } from '@/lib/catalog';
 import { cacheGet, cacheSet } from '@/lib/db';
 import { pickPhoto, takePhoto, type LocalPhoto } from '@/lib/photos';
-import { font, radius, space, TAP, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/appearance';
+import { font, radius, space, TAP } from '@/lib/theme';
 import type { GeoPoint, Station } from '@/lib/types';
 import { Body, Button, Label, Tile, type IconName } from './ui';
 

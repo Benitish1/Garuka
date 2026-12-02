@@ -77,7 +77,13 @@
     "delete": "Siba konti yanjye",
     "deleteConfirmTitle": "Gusiba konti?",
     "deleteConfirm": "Ibi bisiba burundu konti yawe n'amakuru yawe yose. Ntibishobora gusubizwa.",
-    "deleteYes": "Siba"
+    "deleteYes": "Siba",
+    "appearance": "Imigaragarire",
+    "theme": {
+      "system": "Uko telefoni iteye",
+      "light": "Urumuri",
+      "dark": "Umwijima"
+    }
   },
   "roles": {
     "passenger": "Umugenzi",
@@ -248,5 +254,40 @@
     "reopen": "Yongere ufungure",
     "when": "Ryari",
     "tapToShow": "Kanda urebe"
+  },
+  "match": {
+    "screenTitle": "Ibishobora guhura",
+    "title": "Hari muri ibi cyaba ari icyawe?",
+    "hint": "Ibi bintu byabonetse bisa n’icyo wataye. Amakuru arambuye aguma ahishe kugeza ugaragaje ko ari icyawe.",
+    "none": "Nta kirahura. Dukomeza kureba uko ibintu bishya bitangazwa.",
+    "notMine": "Si icyanjye",
+    "strong": "Birahura cyane",
+    "possible": "Bishobora guhura",
+    "count": "Ibishobora guhura: {{n}}",
+    "see": "Reba ibishobora guhura ({{n}})",
+    "seeNone": "Reba niba hari ibihura",
+    "reason": {
+      "sameTime": "igihe kimwe",
+      "nearby": "agace kamwe",
+      "samePlate": "ikinyabiziga kimwe",
+      "sameColor": "ibara rimwe",
+      "similarDescription": "ibisobanuro bisa",
+      "sameTransport": "urugendo rumwe"
+    }
+  },
+  "browse": {
+    "title": "Reba ibyabonetse",
+    "subtitle": "Reba ibintu abandi babonye",
+    "all": "Byose",
+    "when": "Byabonetse mu",
+    "lastDays": "minsi {{n}}",
+    "areaPlaceholder": "urugero: Remera",
+    "nearMe": "Hafi yanjye",
+    "none": "Nta kintu cyabonetse gihuye n’ibyo washakaga.",
+    "more": "Erekana ibindi",
+    "foundOn": "Cyabonetse {{date}}",
+    "photosHidden": "Amafoto y’iki kintu ahishwe kugira ngo nyiracyo arindwe.",
+    "withFinder": "Kiri ku wakibonye",
+    "privacyNote": "Kugira ngo nyiracyo arindwe, amakuru amwe arahishwe. Atangwa nyiracyo amaze kugaragaza ko ari icye."
   }
 }

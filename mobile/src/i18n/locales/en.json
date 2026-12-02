@@ -77,7 +77,13 @@
     "delete": "Delete my account",
     "deleteConfirmTitle": "Delete account?",
     "deleteConfirm": "This permanently removes your account and all your data. This cannot be undone.",
-    "deleteYes": "Delete"
+    "deleteYes": "Delete",
+    "appearance": "Appearance",
+    "theme": {
+      "system": "Phone setting",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "roles": {
     "passenger": "Passenger",
@@ -248,5 +254,40 @@
     "reopen": "Open again",
     "when": "When",
     "tapToShow": "Tap to show"
+  },
+  "match": {
+    "screenTitle": "Possible matches",
+    "title": "Could one of these be yours?",
+    "hint": "These found items look like what you lost. Details stay hidden until you prove it is yours.",
+    "none": "No matches yet. We keep checking as new items are reported.",
+    "notMine": "Not mine",
+    "strong": "Strong match",
+    "possible": "Possible match",
+    "count": "{{n}} possible match(es)",
+    "see": "See possible matches ({{n}})",
+    "seeNone": "Check for matches",
+    "reason": {
+      "sameTime": "same time",
+      "nearby": "same area",
+      "samePlate": "same vehicle",
+      "sameColor": "same colour",
+      "similarDescription": "similar description",
+      "sameTransport": "same transport"
+    }
+  },
+  "browse": {
+    "title": "Browse found items",
+    "subtitle": "Look through items others have found",
+    "all": "All",
+    "when": "Found in the last",
+    "lastDays": "{{n}} days",
+    "areaPlaceholder": "e.g. Remera",
+    "nearMe": "Near me",
+    "none": "No found items match these filters.",
+    "more": "Show more",
+    "foundOn": "Found {{date}}",
+    "photosHidden": "Photos of this item are private to protect the owner.",
+    "withFinder": "With the finder",
+    "privacyNote": "To protect the owner, some details are hidden. They are shared after the owner proves the item is theirs."
   }
 }

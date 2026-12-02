@@ -8,3 +8,9 @@ export function shortDate(iso: string): string {
   const mm = String(d.getMinutes()).padStart(2, '0');
   return `${d.getDate()} ${month}, ${hh}:${mm}`;
 }
+
+/** Day only, from "YYYY-MM-DD": "3 Dec". */
+export function dayDate(ymd: string): string {
+  const [, m, d] = ymd.split("-").map(Number);
+  return `${d} ${i18n.t(`months.${m - 1}`)}`;
+}

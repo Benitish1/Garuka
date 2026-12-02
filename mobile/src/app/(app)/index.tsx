@@ -9,7 +9,8 @@ import { useAuth } from '@/lib/auth';
 import { shortDate } from '@/lib/format';
 import { removeFromOutbox, retryItem } from '@/lib/outbox';
 import { useMyReports } from '@/lib/reports';
-import { radius, space, TAP, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/appearance';
+import { radius, space, TAP } from '@/lib/theme';
 
 export default function Home() {
   const { t } = useTranslation();
@@ -50,6 +51,7 @@ export default function Home() {
 
         <Tile big icon="magnify" title={t('home.lost')} color={c.lost} onPress={() => router.push('/lost/new')} />
         <Tile big icon="hand-extended" title={t('home.found')} onPress={() => router.push('/found/new')} />
+        <Tile icon="view-grid-outline" title={t('browse.title')} subtitle={t('browse.subtitle')} onPress={() => router.push('/browse')} />
 
         <View style={{ marginTop: space.md, gap: space.sm }}>
           <Title>{t('home.myReports')}</Title>
@@ -82,7 +84,12 @@ export default function Home() {
               subtitle={`${t(`trip.${r.tripType}`)} · ${shortDate(r.kind === 'lost' ? r.lostAt : r.foundAt)}`}
               status={r.status}
               thumb={r.photos[0]?.thumbUrl}
-              onPress={() => router.push({ pathname: '/report/[kind]/[id]', params: { kind: r.kind, id: r.id } })}
+              matchCount={r.kind === 'lost' && r.status === 'open' ? r.matchCount : 0}
+              onPress={() =>
+                r.kind === 'lost' && r.status === 'open' && r.matchCount
+                  ? router.push({ pathname: '/matches/[lostId]', params: { lostId: r.id } })
+                  : router.push({ pathname: '/report/[kind]/[id]', params: { kind: r.kind, id: r.id } })
+              }
             />
           ))}
 

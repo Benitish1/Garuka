@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Body, Button, Tile, Title } from '@/components/ui';
 import { currentLanguage, LANGUAGES } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { space, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/appearance';
+import { space } from '@/lib/theme';
 
 export default function Welcome() {
   const { t, i18n } = useTranslation();
