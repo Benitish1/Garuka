@@ -63,12 +63,12 @@ npm run typecheck
 
 Manual check in the app:
 1. Pick a language (English / Ikinyarwanda) and tap **Get started**.
-2. Enter a number like `0788123456`, tap **Send code**, and enter the code shown.
+2. Enter a number like `0780000000`, tap **Send code**, and enter the code shown.
 3. Choose **Driver**; on Home, tap **Add vehicle details** and save a plate.
 4. Open the profile icon (top right): change name and language, log out, log back in, delete the account.
 
 Staff and admin accounts are not self-service (FR-2). After the person has signed in once:
-`npm run set-role -- 0788123456 admin` (in `backend/`).
+`npm run set-role -- 0780000000 admin` (in `backend/`).
 
 ## Stage 1 decisions
 
