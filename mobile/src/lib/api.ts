@@ -37,6 +37,7 @@ export const tokenStore = {
   },
   getRefresh: () => SecureStore.getItemAsync(REFRESH_KEY),
   hasAccess: () => accessToken !== null,
+  getAccess: () => accessToken,
   onSessionLost(fn: () => void) {
     onSessionLost = fn;
   },
@@ -88,4 +89,33 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
 /** Translation key for an error, for showing to the user. */
 export function errorKey(e: unknown): string {
   return e instanceof ApiError ? `errors.${e.code}` : 'errors.generic';
+}
+
+/** Upload one photo (full + thumbnail) as multipart form data. */
+export async function uploadPhoto(uri: string, thumbUri: string): Promise<{ id: string }> {
+  const send = async () => {
+    const form = new FormData();
+    // React Native's FormData accepts { uri, name, type } file parts.
+    form.append('photo', { uri, name: 'photo.jpg', type: 'image/jpeg' } as any);
+    form.append('thumb', { uri: thumbUri, name: 'thumb.jpg', type: 'image/jpeg' } as any);
+    try {
+      return await fetch(API_URL + '/photos', {
+        method: 'POST',
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+        body: form,
+      });
+    } catch {
+      throw new ApiError(0, 'network');
+    }
+  };
+  let res = await send();
+  if (res.status === 401 && (await refreshSession())) res = await send();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data.error ?? 'generic', data.details);
+  return data;
+}
+
+/** Image source for a protected photo path such as /photos/abc.jpg. */
+export function photoSource(path: string) {
+  return { uri: API_URL + path, headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined };
 }

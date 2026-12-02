@@ -12,6 +12,9 @@ export default function AppLayout() {
       <Stack.Screen name="index" options={{ title: t('appName') }} />
       <Stack.Screen name="vehicle" options={{ title: t('vehicle.title') }} />
       <Stack.Screen name="profile" options={{ title: t('profile.title') }} />
+      <Stack.Screen name="lost/new" options={{ title: t('home.lost') }} />
+      <Stack.Screen name="found/new" options={{ title: t('home.found') }} />
+      <Stack.Screen name="report/[kind]/[id]" options={{ title: '' }} />
     </Stack>
   );
 }

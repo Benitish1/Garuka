@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { currentLanguage, loadSavedLanguage, setLanguage, type LanguageCode } from '@/i18n';
 import { api, ApiError, refreshSession, tokenStore } from './api';
+import { clearLocalData } from './db';
+import { clearOutbox } from './outbox';
 import type { TokenPair, User } from './types';
 
 interface AuthState {
@@ -79,6 +81,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async deleteAccount() {
         await api('/me', { method: 'DELETE' });
+        // Nothing of a deleted account stays on the phone either.
+        if (user) await clearOutbox(user.id);
+        await clearLocalData();
         await signOutLocally();
       },
     }),

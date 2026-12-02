@@ -28,7 +28,21 @@
       "expo-status-bar",
       "expo-secure-store",
       "expo-localization",
-      "expo-splash-screen"
+      "expo-splash-screen",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Garuka uses your photos so you can add pictures of a lost or found item.",
+          "cameraPermission": "Garuka uses the camera so you can photograph a lost or found item."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Garuka uses your location to mark where an item was lost or found and to show nearby handover points."
+        }
+      ]
     ],
     "scheme": "garuka",
     "experiments": {

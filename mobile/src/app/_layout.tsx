@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useStackOptions } from '@/components/stackOptions';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { OutboxSync } from '@/lib/sync';
 
 // Keep the native splash screen up while the saved session loads.
 SplashScreen.preventAutoHideAsync();
@@ -50,6 +51,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <SplashController />
+        <OutboxSync />
         <StatusBar style="auto" />
         <RootStack />
       </AuthProvider>
