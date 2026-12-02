@@ -52,14 +52,20 @@ photosRouter.get('/:key', async (req, res) => {
     `SELECT p.id,
             p.uploader_id = $2 AS mine,
             EXISTS (SELECT 1 FROM lost_reports l WHERE p.id = ANY(l.photo_ids) AND l.owner_id = $2) AS own_lost,
-            (SELECT f.category FROM found_reports f WHERE p.id = ANY(f.photo_ids) AND f.status = 'open' LIMIT 1) AS found_category
+            (SELECT f.category FROM found_reports f WHERE p.id = ANY(f.photo_ids) AND f.status = 'open' LIMIT 1) AS found_category,
+            -- Owner of an approved claim may see the item's photos; the finder may see the claimant's lost-report photos.
+            EXISTS (SELECT 1 FROM claims c JOIN found_reports f ON f.id = c.found_id
+                     WHERE c.owner_id = $2 AND c.status IN ('approved', 'returned') AND p.id = ANY(f.photo_ids)) AS claim_owner,
+            EXISTS (SELECT 1 FROM claims c JOIN found_reports f ON f.id = c.found_id JOIN lost_reports l ON l.id = c.lost_id
+                     WHERE c.status IN ('pending', 'approved') AND p.id = ANY(l.photo_ids)
+                       AND (f.finder_id = $2 OR (f.item_location = 'handover_point' AND f.handover_station_id = $3))) AS claim_verifier
        FROM photos p WHERE p.key = $1 OR p.thumb_key = $1`,
-    [key, u.id],
+    [key, u.id, u.role === 'staff' ? u.stationId : null],
   );
   const p = rows[0];
   const staff = u.role === 'staff' || u.role === 'admin';
   const publicFound = p?.found_category && !PRIVATE_PHOTO_CATEGORIES.has(p.found_category);
-  if (!p || !(p.mine || p.own_lost || staff || publicFound)) throw new HttpError(404, 'not_found');
+  if (!p || !(p.mine || p.own_lost || staff || publicFound || p.claim_owner || p.claim_verifier)) throw new HttpError(404, 'not_found');
 
   const data = await storage.get(key);
   if (!data) throw new HttpError(404, 'not_found');

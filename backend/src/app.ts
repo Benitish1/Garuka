@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import multer from 'multer';
 import { HttpError } from './lib/errors.js';
 import { authRouter } from './routes/auth.js';
+import { claimsRouter } from './routes/claims.js';
+import { flagsRouter } from './routes/flags.js';
 import { foundRouter } from './routes/found.js';
 import { lostRouter } from './routes/lost.js';
 import { matchesRouter } from './routes/matches.js';
@@ -26,6 +28,8 @@ export function createApp() {
   app.use('/photos', photosRouter);
   app.use('/stations', stationsRouter);
   app.use('/matches', matchesRouter);
+  app.use('/claims', claimsRouter);
+  app.use('/flags', flagsRouter);
 
   app.use((_req, _res, next) => next(new HttpError(404, 'not_found')));
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
