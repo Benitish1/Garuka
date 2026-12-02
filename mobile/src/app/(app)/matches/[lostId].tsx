@@ -49,7 +49,16 @@ export default function MatchesScreen() {
       {matches?.map((m) => (
         <View key={m.id} style={{ gap: space.xs }}>
           <FoundItemCard item={m.found} match={m} onPress={() => router.push({ pathname: '/item/[id]', params: { id: m.found.id } })} />
-          <Button variant="outline" icon="close" title={t('match.notMine')} onPress={() => dismiss(m.id)} />
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <View style={{ flex: 1 }}><Button variant="outline" icon="close" title={t('match.notMine')} onPress={() => dismiss(m.id)} /></View>
+            <View style={{ flex: 1 }}>
+              <Button
+                icon="hand-back-right"
+                title={t('claim.thisIsMine')}
+                onPress={() => router.push({ pathname: '/claims/new', params: { foundId: m.found.id, category: m.found.category, lostId: m.lostId } })}
+              />
+            </View>
+          </View>
         </View>
       ))}
       <Button variant="outline" icon="magnify" title={t('browse.title')} onPress={() => router.push('/browse')} />

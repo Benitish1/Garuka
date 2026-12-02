@@ -1,17 +1,17 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { RemotePhoto } from '@/components/forms';
-import { Body, ErrorText, Label, Screen, Title } from '@/components/ui';
+import { Body, Button, ErrorText, Label, Screen, Title } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
 import { useTheme } from '@/lib/appearance';
 import { dayDate } from '@/lib/format';
 import { space } from '@/lib/theme';
 import type { PublicFound } from '@/lib/types';
 
-/** Public view of a found item (FR-13). Claiming it arrives in stage 4. */
+/** Public view of a found item (FR-13), with "This is mine" to start a claim (FR-21). */
 export default function FoundItem() {
   const { t } = useTranslation();
   const c = useTheme();
@@ -46,6 +46,9 @@ export default function FoundItem() {
       <View><Label>{t('report.when')}</Label><Body>{dayDate(item.foundOn)}</Body></View>
       <View><Label>{t('found.itemNow')}</Label><Body>{item.handoverStation?.name ?? t('browse.withFinder')}</Body></View>
       <Body muted>{t('browse.privacyNote')}</Body>
+      {item.status === 'open' ? (
+        <Button icon="hand-back-right" title={t('claim.thisIsMine')} onPress={() => router.push({ pathname: '/claims/new', params: { foundId: item.id, category: item.category } })} />
+      ) : null}
     </Screen>
   );
 }

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReportCard } from '@/components/ReportCard';
 import { Body, Tile, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useClaims } from '@/lib/claims';
 import { shortDate } from '@/lib/format';
 import { removeFromOutbox, retryItem } from '@/lib/outbox';
 import { useMyReports } from '@/lib/reports';
@@ -17,6 +18,7 @@ export default function Home() {
   const { user } = useAuth();
   const c = useTheme();
   const { pending, reports, loading, offline, refresh } = useMyReports();
+  const { claims, actionCount } = useClaims();
 
   function onFailed(clientId: string, error: string | null) {
     Alert.alert(t('status.failed'), t(`errors.${error}`, { defaultValue: t('errors.generic') }), [
@@ -51,6 +53,15 @@ export default function Home() {
 
         <Tile big icon="magnify" title={t('home.lost')} color={c.lost} onPress={() => router.push('/lost/new')} />
         <Tile big icon="hand-extended" title={t('home.found')} onPress={() => router.push('/found/new')} />
+        {claims?.length ? (
+          <Tile
+            icon="handshake"
+            title={t('claim.listTitle')}
+            subtitle={actionCount ? t('claim.needsYou', { n: actionCount }) : t('claim.count', { n: claims.length })}
+            color={actionCount ? c.lost : undefined}
+            onPress={() => router.push('/claims')}
+          />
+        ) : null}
         <Tile icon="view-grid-outline" title={t('browse.title')} subtitle={t('browse.subtitle')} onPress={() => router.push('/browse')} />
 
         <View style={{ marginTop: space.md, gap: space.sm }}>

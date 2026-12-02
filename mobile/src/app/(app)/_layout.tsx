@@ -18,6 +18,10 @@ export default function AppLayout() {
       <Stack.Screen name="matches/[lostId]" options={{ title: t('match.screenTitle') }} />
       <Stack.Screen name="item/[id]" options={{ title: t('kind.found') }} />
       <Stack.Screen name="browse" options={{ title: t('browse.title') }} />
+      <Stack.Screen name="claims/index" options={{ title: t('claim.listTitle') }} />
+      <Stack.Screen name="claims/new" options={{ title: t('claim.newTitle') }} />
+      <Stack.Screen name="claims/[id]/index" options={{ title: '' }} />
+      <Stack.Screen name="claims/[id]/chat" options={{ title: t('claim.chat') }} />
     </Stack>
   );
 }
