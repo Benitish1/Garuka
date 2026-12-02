@@ -7,8 +7,8 @@ Built from `SRS Transport Lost & Found Mobile App.pdf` in the stages from SRS se
 | 1 | Project setup and authentication (FR-1 to FR-5) | Done |
 | 2 | Lost and found reports with offline support (FR-6 to FR-13) | Done |
 | 3 | Matching engine, browse found items, light/dark mode (FR-16 to FR-20) | Done |
-| 4 | Claims, verification, handover | Next |
-| 5 | Notifications (push + SMS) | |
+| 4 | Claims, verification, handover, chat, abuse reports (FR-21 to FR-28, FR-35) | Done |
+| 5 | Notifications (push + SMS) | Next |
 | 6 | Admin tools | |
 
 ```
@@ -56,7 +56,7 @@ and shown on the code screen. For real SMS set `SMS_PROVIDER=africastalking` and
 
 ```powershell
 cd backend
-npm test          # 44 integration tests against the garuka_test database
+npm test          # 60 integration tests against the garuka_test database
 npm run typecheck
 cd ../mobile
 npm run typecheck
@@ -83,6 +83,25 @@ Manual check of stage 3 (matching):
 3. As user A, Home shows **1 possible match** on the lost report. Tap it: the match shows strength, % and reasons. **Not mine** hides it for good.
 4. Home → **Browse found items**: filter by category, period, area or near me.
 5. Profile → **Appearance**: Phone setting / Light / Dark.
+
+Manual check of stage 4 (claims), with an owner phone A and a finder phone B:
+1. A reports a lost phone with a secret detail ("lock screen is a red car"). B reports a found phone with the same details.
+2. A opens the match and taps **This is mine**.
+3. B: Home → **Claims** → the claim shows what A reported, including the secret detail. B asks a question (or picks a suggested one).
+4. A answers. B taps **Correct** → the claim is approved. (3 times **Not correct** locks it.)
+5. A sees a **6-digit handover code**. One side proposes a handover point, the other accepts. Try **Chat** and **Share my phone number** on both sides.
+6. B enters A's code → **Confirm handover** (or A taps **I received my item**). Both reports now show **Returned**.
+
+## Stage 4 decisions
+
+- **A claim is linked to the owner's lost report** of the same category, because that report holds the secret detail. Someone who sees an item but never reported a loss is asked to report it first.
+- **The finder (or station staff) judges the answers** and also sees the owner's secret detail, written before the owner saw the item, to compare with the real item (FR-22). The app enforces the rules: no approval without an answer marked correct, 3 wrong answers lock the claim and flag it for admin review (FR-23).
+- **Items at a handover point** are verified and handed over by staff of that station.
+- **Chat opens only after approval**, so the owner cannot fish for hints before answering.
+- **Phone numbers** are shared only between owner and finder and only when both switch it on (FR-26, NFR-11). For items at a station, the station's contact is used. Real call masking (proxy numbers) needs a telephony provider and is not included; the in-app chat covers FR-26 without exposing numbers.
+- **Handover code (FR-28):** 6 digits, shown only to the owner. The finder/staff enter it to confirm; the owner can also confirm receipt (FR-27). Returning marks both reports **Returned**, closes other claims on the item, and adds 1 to the finder's trust score (FR-37).
+- **Limits (FR-38):** 5 claims per day per user, 20 chat messages per minute.
+- **Abuse reports (FR-35):** flag icon on a claim, long-press a chat message. Admins review them in stage 6.
 
 ## Stage 3 decisions
 
