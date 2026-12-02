@@ -3,3 +3,5 @@ node_modules/
 dist/
 *.log
 .expo/
+backend/uploads/
+backend/uploads-test/
