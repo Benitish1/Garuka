@@ -6,8 +6,8 @@ Built from `SRS Transport Lost & Found Mobile App.pdf` in the stages from SRS se
 |---|---|---|
 | 1 | Project setup and authentication (FR-1 to FR-5) | Done |
 | 2 | Lost and found reports with offline support (FR-6 to FR-13) | Done |
-| 3 | Matching engine | Next |
-| 4 | Claims, verification, handover | |
+| 3 | Matching engine, browse found items, light/dark mode (FR-16 to FR-20) | Done |
+| 4 | Claims, verification, handover | Next |
 | 5 | Notifications (push + SMS) | |
 | 6 | Admin tools | |
 
@@ -56,7 +56,7 @@ and shown on the code screen. For real SMS set `SMS_PROVIDER=africastalking` and
 
 ```powershell
 cd backend
-npm test          # 33 integration tests against the garuka_test database
+npm test          # 44 integration tests against the garuka_test database
 npm run typecheck
 cd ../mobile
 npm run typecheck
@@ -76,6 +76,23 @@ Manual check of stage 2 (reports):
 2. Home → **I found something**: photo, category, where/when (drivers get their vehicle pre-filled), where the item is now (I have it / handover point).
 3. **Offline test:** turn on airplane mode, create a report. It shows **Waiting to send**. Turn internet back on: it sends by itself within about a minute (or when you reopen the app).
 4. Tap a sent report to see it, close it, or (found items) record that you left it at a handover point.
+
+Manual check of stage 3 (matching):
+1. Sign in on two phones (or log out and in with two numbers). As user A, report a lost **umbrella** on a **bus**, today, route "Nyabugogo to Remera", colour red.
+2. As user B, report a found **umbrella**, bus, today, similar route, colour red.
+3. As user A, Home shows **1 possible match** on the lost report. Tap it: the match shows strength, % and reasons. **Not mine** hides it for good.
+4. Home → **Browse found items**: filter by category, period, area or near me.
+5. Profile → **Appearance**: Phone setting / Light / Dark.
+
+## Stage 3 decisions
+
+- **Score (SRS 7.5), out of 100:** time 25 (full within 24 h, zero at 14 days), place 25 (full within 1 km, zero at 20 km; route text when no map point, max 20), same plate or bus line 20, same transport 5, colour 10, description similarity 15. The category must be the same.
+- **Threshold:** matches of 40+ are kept; 70+ is shown as a **strong** match. These numbers are easy to tune in `backend/src/lib/matching.ts`.
+- **When it runs:** right after a report is created or edited (so acceptance criterion 3, "within 1 minute", is met at once), plus a catch-up sweep every 2 minutes. This replaces a Redis job queue (BullMQ) for now; it can be moved to a queue when traffic grows.
+- **Owner sees only the public view** of a matched item. Details come after a verified claim (stage 4).
+- **Dismissed matches never come back** (FR-20), even if a report is edited.
+- **Not yet:** image similarity (FR-19) is a "Should" item for Phase 2. Push/SMS alerts for new matches come in stage 5; for now matches show in the app.
+- **Light/dark mode:** Profile → Appearance. Default follows the phone.
 
 ## Stage 2 decisions
 
