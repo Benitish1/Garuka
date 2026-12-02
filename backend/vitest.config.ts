@@ -5,6 +5,7 @@ Object.assign(process.env, {
   NODE_ENV: 'test',
   DATABASE_URL: 'postgres://garuka:garuka@localhost:5433/garuka_test',
   SMS_PROVIDER: 'console',
+  UPLOAD_DIR: 'uploads-test',
 });
 
 export default defineConfig({

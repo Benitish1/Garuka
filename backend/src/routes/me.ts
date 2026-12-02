@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { pool, withTransaction } from '../db.js';
 import { audit } from '../lib/audit.js';
 import { HttpError } from '../lib/errors.js';
+import { storage } from '../lib/storage.js';
 import { getOwnProfile } from '../lib/users.js';
 import { parseBody } from '../lib/validate.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -65,11 +66,26 @@ meRouter.put('/vehicle', async (req, res) => {
 });
 
 // FR-5 / NFR-12: delete the account and its data.
+// Lost reports and their photos are deleted. Found reports stay (someone may still be looking for
+// the item) but lose the link to the finder, so the finder's identity is gone.
 meRouter.delete('/', async (req, res) => {
   const userId = req.user!.id;
-  await withTransaction(async (db) => {
+  const removed = await withTransaction(async (db) => {
+    // Photos of the user's lost reports, plus uploads never attached to any report.
+    const { rows } = await db.query(
+      `DELETE FROM photos p
+        WHERE p.id IN (SELECT unnest(photo_ids) FROM lost_reports WHERE owner_id = $1)
+           OR (p.uploader_id = $1 AND NOT EXISTS (SELECT 1 FROM found_reports f WHERE p.id = ANY(f.photo_ids)))
+        RETURNING key, thumb_key`,
+      [userId],
+    );
     await db.query('DELETE FROM users WHERE id = $1', [userId]);
-    await audit(userId, 'user.deleted', { type: 'user', id: userId }, {}, db);
+    await audit(userId, 'user.deleted', { type: 'user', id: userId }, { photosRemoved: rows.length }, db);
+    return rows;
   });
+  for (const p of removed) {
+    await storage.remove(p.key).catch(() => {});
+    await storage.remove(p.thumb_key).catch(() => {});
+  }
   res.json({ ok: true });
 });

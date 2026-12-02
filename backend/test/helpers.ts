@@ -21,3 +21,25 @@ export async function login(phone = newPhone()) {
 }
 
 export { pool, request };
+
+export const auth = (s: { accessToken: string }) => ({ Authorization: `Bearer ${s.accessToken}` });
+
+/** A tiny buffer with JPEG magic bytes; the API only checks the file signature. */
+export const fakeJpeg = () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from(String(Math.random()))]);
+
+export async function uploadPhoto(s: { accessToken: string }) {
+  const r = await request(app)
+    .post('/photos')
+    .set(auth(s))
+    .attach('photo', fakeJpeg(), { filename: 'p.jpg', contentType: 'image/jpeg' })
+    .attach('thumb', fakeJpeg(), { filename: 't.jpg', contentType: 'image/jpeg' });
+  return r.body as { id: string; url: string; thumbUrl: string };
+}
+
+export async function makeStation(name = `Station ${Math.random()}`, lat = -1.94, lng = 30.06) {
+  const { rows } = await pool.query(
+    `INSERT INTO stations (name, location) VALUES ($1, ST_MakePoint($3, $2)::geography) RETURNING id`,
+    [name, lat, lng],
+  );
+  return rows[0].id as string;
+}

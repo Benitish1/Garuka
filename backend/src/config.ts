@@ -15,6 +15,7 @@ const schema = z.object({
   AT_USERNAME: z.string().optional(),
   AT_API_KEY: z.string().optional(),
   AT_SENDER_ID: z.string().optional(),
+  UPLOAD_DIR: z.string().default('uploads'),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -36,3 +37,9 @@ export const OTP_TTL_SECONDS = 5 * 60;
 export const OTP_MAX_ATTEMPTS = 5;
 export const OTP_RESEND_COOLDOWN_SECONDS = 60;
 export const OTP_MAX_PER_HOUR = 5;
+
+/** FR-38: report creation limits per user. */
+export const REPORTS_PER_HOUR = 10;
+export const REPORTS_PER_DAY = 30;
+export const UPLOADS_PER_HOUR = 40;
+export const MAX_PHOTOS_PER_REPORT = 3;
