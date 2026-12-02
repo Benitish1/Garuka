@@ -1,0 +1,38 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const hex64 = z.string().regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters (32 bytes)');
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(4000),
+  DATABASE_URL: z.string().url(),
+  JWT_SECRET: hex64,
+  DATA_ENCRYPTION_KEY: hex64,
+  HASH_KEY: hex64,
+  DEFAULT_COUNTRY_CODE: z.string().regex(/^\d{1,3}$/).default('250'),
+  SMS_PROVIDER: z.enum(['console', 'africastalking']).default('console'),
+  AT_USERNAME: z.string().optional(),
+  AT_API_KEY: z.string().optional(),
+  AT_SENDER_ID: z.string().optional(),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error('Invalid environment configuration:', z.treeifyError(parsed.error));
+  process.exit(1);
+}
+
+export const config = parsed.data;
+
+if (config.NODE_ENV === 'production' && config.SMS_PROVIDER === 'console') {
+  console.error('SMS_PROVIDER=console is not allowed in production');
+  process.exit(1);
+}
+
+export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+export const REFRESH_TOKEN_TTL_DAYS = 30;
+export const OTP_TTL_SECONDS = 5 * 60;
+export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_RESEND_COOLDOWN_SECONDS = 60;
+export const OTP_MAX_PER_HOUR = 5;

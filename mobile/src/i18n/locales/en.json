@@ -1,0 +1,100 @@
+{
+  "appName": "Garuka",
+  "tagline": "Lost something on a bus or moto? Let's bring it back.",
+  "common": {
+    "continue": "Continue",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "skip": "Skip for now",
+    "loading": "Loading…",
+    "optional": "optional"
+  },
+  "welcome": {
+    "chooseLanguage": "Choose your language",
+    "start": "Get started"
+  },
+  "phone": {
+    "title": "Your phone number",
+    "hint": "We will send you a code by SMS. No password needed.",
+    "placeholder": "07X XXX XXXX",
+    "send": "Send code"
+  },
+  "otp": {
+    "title": "Enter the code",
+    "hint": "We sent a 6-digit code to {{phone}}",
+    "verify": "Confirm",
+    "resend": "Send a new code",
+    "resendIn": "New code in {{seconds}}s",
+    "changeNumber": "Change number",
+    "devCode": "Development code: {{code}}"
+  },
+  "role": {
+    "title": "How will you use Garuka?",
+    "passenger": "Passenger",
+    "passengerHint": "I travel by bus, moto or taxi",
+    "driver": "Driver",
+    "driverHint": "I drive a bus, moto, taxi or other vehicle"
+  },
+  "vehicle": {
+    "title": "Your vehicle",
+    "hint": "Found items are linked to this vehicle automatically.",
+    "plate": "Plate number",
+    "platePlaceholder": "RAC 123 B",
+    "type": "Vehicle type",
+    "company": "Company or cooperative",
+    "companyPlaceholder": "e.g. Kigali Bus Services"
+  },
+  "transport": {
+    "bus": "Bus",
+    "moto_taxi": "Moto-taxi",
+    "taxi": "Taxi",
+    "train": "Train",
+    "boat": "Boat",
+    "other": "Other"
+  },
+  "home": {
+    "greeting": "Hello{{name}}",
+    "lost": "I lost something",
+    "found": "I found something",
+    "myReports": "My reports",
+    "noReports": "You have no reports yet.",
+    "comingSoon": "Coming in the next update."
+  },
+  "profile": {
+    "title": "Profile & settings",
+    "name": "Your name",
+    "namePlaceholder": "Optional",
+    "phone": "Phone number",
+    "phonePrivate": "Never shown to other users.",
+    "role": "Account type",
+    "language": "Language",
+    "vehicle": "Vehicle",
+    "addVehicle": "Add vehicle details",
+    "editVehicle": "Edit vehicle",
+    "saved": "Saved",
+    "logout": "Log out",
+    "delete": "Delete my account",
+    "deleteConfirmTitle": "Delete account?",
+    "deleteConfirm": "This permanently removes your account and all your data. This cannot be undone.",
+    "deleteYes": "Delete"
+  },
+  "roles": {
+    "passenger": "Passenger",
+    "driver": "Driver",
+    "staff": "Station staff",
+    "admin": "Admin"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "No internet connection. Please try again.",
+    "invalid_phone": "That phone number does not look right.",
+    "otp_incorrect": "Wrong code. Please check and try again.",
+    "otp_expired": "The code has expired. Ask for a new one.",
+    "otp_too_many_attempts": "Too many wrong tries. Ask for a new code.",
+    "otp_cooldown": "Please wait a minute before asking for a new code.",
+    "otp_too_many_requests": "Too many codes requested. Try again in an hour.",
+    "account_suspended": "This account is suspended. Contact support.",
+    "validation_error": "Please check the information you entered."
+  }
+}

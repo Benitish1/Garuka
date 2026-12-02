@@ -1,0 +1,97 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert, View } from 'react-native';
+import { TRANSPORT_ICONS } from '@/components/transport';
+import { Body, Button, ErrorText, Field, Label, Screen, Tile } from '@/components/ui';
+import { currentLanguage, LANGUAGES } from '@/i18n';
+import { errorKey } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { space } from '@/lib/theme';
+
+export default function Profile() {
+  const { t } = useTranslation();
+  const { user, updateUser, chooseLanguage, logout, deleteAccount } = useAuth();
+  const [name, setName] = useState(user?.name ?? '');
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!user) return null;
+
+  async function run(fn: () => Promise<unknown>) {
+    setError(null);
+    setBusy(true);
+    try {
+      await fn();
+    } catch (e) {
+      setError(t(errorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function confirmDelete() {
+    Alert.alert(t('profile.deleteConfirmTitle'), t('profile.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('profile.deleteYes'), style: 'destructive', onPress: () => run(deleteAccount) },
+    ]);
+  }
+
+  return (
+    <Screen>
+      <Field
+        label={t('profile.name')}
+        value={name}
+        onChangeText={(v) => {
+          setName(v);
+          setSaved(false);
+        }}
+        placeholder={t('profile.namePlaceholder')}
+        onEndEditing={() =>
+          name.trim() !== (user.name ?? '') &&
+          run(async () => {
+            await updateUser('/me', 'PATCH', { name: name.trim() || null });
+            setSaved(true);
+          })
+        }
+      />
+      {saved ? <Body muted>{t('profile.saved')}</Body> : null}
+
+      <View>
+        <Label>{t('profile.phone')}</Label>
+        <Body>{user.phone}</Body>
+        <Body muted>{t('profile.phonePrivate')}</Body>
+      </View>
+
+      <View>
+        <Label>{t('profile.role')}</Label>
+        <Body>{user.role ? t(`roles.${user.role}`) : '-'}</Body>
+      </View>
+
+      {user.role === 'driver' ? (
+        <View style={{ gap: space.sm }}>
+          <Label>{t('profile.vehicle')}</Label>
+          <Tile
+            icon={user.vehicle ? TRANSPORT_ICONS[user.vehicle.type] : 'car-info'}
+            title={user.vehicle ? user.vehicle.plate : t('profile.addVehicle')}
+            subtitle={user.vehicle ? [t(`transport.${user.vehicle.type}`), user.vehicle.company].filter(Boolean).join(' · ') : undefined}
+            onPress={() => router.push('/vehicle')}
+          />
+        </View>
+      ) : null}
+
+      <View style={{ gap: space.sm }}>
+        <Label>{t('profile.language')}</Label>
+        {LANGUAGES.map((l) => (
+          <Tile key={l.code} icon="translate" title={l.label} selected={currentLanguage() === l.code} onPress={() => run(() => chooseLanguage(l.code))} />
+        ))}
+      </View>
+
+      <ErrorText>{error}</ErrorText>
+      <View style={{ gap: space.sm, marginTop: space.lg }}>
+        <Button variant="outline" icon="logout" title={t('profile.logout')} onPress={() => run(logout)} disabled={busy} />
+        <Button variant="danger" icon="delete-outline" title={t('profile.delete')} onPress={confirmDelete} disabled={busy} />
+      </View>
+    </Screen>
+  );
+}

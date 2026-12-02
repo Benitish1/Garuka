@@ -1,0 +1,100 @@
+{
+  "appName": "Garuka",
+  "tagline": "Hari icyo wataye muri bisi cyangwa kuri moto? Reka tukigarure.",
+  "common": {
+    "continue": "Komeza",
+    "save": "Bika",
+    "cancel": "Reka",
+    "back": "Subira inyuma",
+    "skip": "Nzabikora nyuma",
+    "loading": "Tegereza…",
+    "optional": "si ngombwa"
+  },
+  "welcome": {
+    "chooseLanguage": "Hitamo ururimi",
+    "start": "Tangira"
+  },
+  "phone": {
+    "title": "Nimero ya telefoni yawe",
+    "hint": "Turakoherereza kode kuri SMS. Nta jambo ry'ibanga rikenewe.",
+    "placeholder": "07X XXX XXXX",
+    "send": "Ohereza kode"
+  },
+  "otp": {
+    "title": "Andika kode",
+    "hint": "Twohereje kode y'imibare 6 kuri {{phone}}",
+    "verify": "Emeza",
+    "resend": "Ohereza indi kode",
+    "resendIn": "Indi kode mu masegonda {{seconds}}",
+    "changeNumber": "Hindura nimero",
+    "devCode": "Kode yo kugerageza: {{code}}"
+  },
+  "role": {
+    "title": "Uzakoresha Garuka ute?",
+    "passenger": "Umugenzi",
+    "passengerHint": "Ngenda muri bisi, kuri moto cyangwa muri tagisi",
+    "driver": "Umushoferi",
+    "driverHint": "Ntwara bisi, moto, tagisi cyangwa ikindi kinyabiziga"
+  },
+  "vehicle": {
+    "title": "Ikinyabiziga cyawe",
+    "hint": "Ibintu ubonye bihita bihuzwa n'iki kinyabiziga.",
+    "plate": "Purake",
+    "platePlaceholder": "RAC 123 B",
+    "type": "Ubwoko bw'ikinyabiziga",
+    "company": "Kompanyi cyangwa koperative",
+    "companyPlaceholder": "urugero: Kigali Bus Services"
+  },
+  "transport": {
+    "bus": "Bisi",
+    "moto_taxi": "Moto",
+    "taxi": "Tagisi",
+    "train": "Gari ya moshi",
+    "boat": "Ubwato",
+    "other": "Ikindi"
+  },
+  "home": {
+    "greeting": "Muraho{{name}}",
+    "lost": "Hari icyo nataye",
+    "found": "Hari icyo nabonye",
+    "myReports": "Raporo zanjye",
+    "noReports": "Nta raporo urakora.",
+    "comingSoon": "Biraza mu ivugurura ritaha."
+  },
+  "profile": {
+    "title": "Umwirondoro n'igenamiterere",
+    "name": "Izina ryawe",
+    "namePlaceholder": "Si ngombwa",
+    "phone": "Nimero ya telefoni",
+    "phonePrivate": "Ntigaragara ku bandi bakoresha.",
+    "role": "Ubwoko bwa konti",
+    "language": "Ururimi",
+    "vehicle": "Ikinyabiziga",
+    "addVehicle": "Ongeraho ikinyabiziga",
+    "editVehicle": "Hindura ikinyabiziga",
+    "saved": "Byabitswe",
+    "logout": "Sohoka",
+    "delete": "Siba konti yanjye",
+    "deleteConfirmTitle": "Gusiba konti?",
+    "deleteConfirm": "Ibi bisiba burundu konti yawe n'amakuru yawe yose. Ntibishobora gusubizwa.",
+    "deleteYes": "Siba"
+  },
+  "roles": {
+    "passenger": "Umugenzi",
+    "driver": "Umushoferi",
+    "staff": "Umukozi wa sitasiyo",
+    "admin": "Umuyobozi"
+  },
+  "errors": {
+    "generic": "Habaye ikibazo. Ongera ugerageze.",
+    "network": "Nta interineti. Ongera ugerageze.",
+    "invalid_phone": "Iyo nimero ntisa neza.",
+    "otp_incorrect": "Kode si yo. Reba neza wongere ugerageze.",
+    "otp_expired": "Kode yarangiye. Saba indi.",
+    "otp_too_many_attempts": "Wagerageje inshuro nyinshi. Saba indi kode.",
+    "otp_cooldown": "Tegereza umunota umwe mbere yo gusaba indi kode.",
+    "otp_too_many_requests": "Wasabye kode nyinshi. Ongera ugerageze nyuma y'isaha.",
+    "account_suspended": "Iyi konti yarahagaritswe. Vugana n'ubufasha.",
+    "validation_error": "Reba neza amakuru winjije."
+  }
+}
