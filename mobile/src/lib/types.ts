@@ -114,3 +114,51 @@ export interface Match {
   createdAt: string;
   found: PublicFound;
 }
+
+export type ClaimStatus = 'pending' | 'approved' | 'rejected' | 'locked' | 'withdrawn' | 'returned';
+export type ClaimAction = 'answer_question' | 'ask_question' | 'check_answer' | 'choose_handover' | 'accept_handover' | 'collect_item' | 'hand_over';
+
+export interface ClaimSummary {
+  id: string;
+  role: 'owner' | 'verifier';
+  status: ClaimStatus;
+  needsAction: ClaimAction | null;
+  updatedAt: string;
+  category: string;
+  categoryOther: string | null;
+  thumb: string | null;
+}
+
+export interface Claim {
+  id: string;
+  role: 'owner' | 'verifier';
+  status: ClaimStatus;
+  attempts: number;
+  attemptsLeft: number;
+  rejectReason: string | null;
+  needsAction: ClaimAction | null;
+  /** Public view before approval (owner); full details for the verifier or after approval. */
+  found: Partial<FoundReport> & PublicFound;
+  lost: {
+    id: string; category: string; categoryOther: string | null; description: string | null; color: string | null; brand: string | null;
+    marks: string | null; photos: Photo[]; tripType: string; plate: string | null; route: string; lostAt: string; secretDetail: string | null;
+  };
+  questions: { id: string; question: string; answer: string | null; verdict: 'correct' | 'incorrect' | null; createdAt: string; answeredAt: string | null }[];
+  handover: null | {
+    station: (Pick<Station, 'id' | 'name' | 'kind' | 'hours' | 'contact' | 'lat' | 'lng'>) | null;
+    note: string | null;
+    proposedByMe: boolean;
+    accepted: boolean;
+    code: string | null;
+    confirmedAt: string | null;
+    confirmMethod: 'code' | 'owner' | null;
+  };
+  phone: { available: boolean; iShare: boolean; otherShares: boolean; otherPhone: string | null };
+}
+
+export interface ChatMessage {
+  id: string;
+  body: string;
+  createdAt: string;
+  from: 'me' | 'owner' | 'finder';
+}
