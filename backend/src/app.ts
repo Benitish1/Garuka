@@ -6,6 +6,7 @@ import { HttpError } from './lib/errors.js';
 import { authRouter } from './routes/auth.js';
 import { foundRouter } from './routes/found.js';
 import { lostRouter } from './routes/lost.js';
+import { matchesRouter } from './routes/matches.js';
 import { meRouter } from './routes/me.js';
 import { photosRouter } from './routes/photos.js';
 import { stationsRouter } from './routes/stations.js';
@@ -24,6 +25,7 @@ export function createApp() {
   app.use('/found', foundRouter);
   app.use('/photos', photosRouter);
   app.use('/stations', stationsRouter);
+  app.use('/matches', matchesRouter);
 
   app.use((_req, _res, next) => next(new HttpError(404, 'not_found')));
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

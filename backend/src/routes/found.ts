@@ -4,6 +4,7 @@ import { pool } from '../db.js';
 import { CATEGORIES, PRIVATE_PHOTO_CATEGORIES } from '../lib/catalog.js';
 import { decrypt, encrypt } from '../lib/crypto.js';
 import { HttpError } from '../lib/errors.js';
+import { tryMatching } from '../lib/matching.js';
 import { assertCanCreateReport } from '../lib/rateLimit.js';
 import { assertOwnFreePhotos, baseReport, pastDate, photosFor, pointSql, requireOtherName } from '../lib/reportSchemas.js';
 import { parseBody } from '../lib/validate.js';
@@ -23,11 +24,11 @@ const createSchema = z.object({
   privateNote: z.string().trim().max(300).transform((s) => s || null).nullable().optional(),
 });
 
-const COLUMNS = `f.id, f.client_id, f.finder_id, f.category, f.category_other, f.description, f.color, f.brand, f.photo_ids, f.trip_type,
+export const FOUND_COLUMNS = `f.id, f.client_id, f.finder_id, f.category, f.category_other, f.description, f.color, f.brand, f.photo_ids, f.trip_type,
   f.vehicle_id, f.plate, f.station_id, f.route, ST_Y(f.location::geometry) AS lat, ST_X(f.location::geometry) AS lng, f.found_at,
   f.item_location, f.handover_station_id, f.private_note_enc, f.status, f.created_at, f.updated_at,
   hs.name AS handover_station_name, fs.name AS station_name`;
-const FROM = `found_reports f
+export const FOUND_FROM = `found_reports f
   LEFT JOIN stations hs ON hs.id = f.handover_station_id
   LEFT JOIN stations fs ON fs.id = f.station_id`;
 
@@ -63,7 +64,7 @@ async function finderView(r: any) {
  * Public listing (FR-13): category, general area, day found, and photos unless the category is private.
  * No description, brand, plate, exact place or finder identity; those are kept for matching and verification.
  */
-async function publicView(r: any) {
+export async function publicView(r: any) {
   const hidePhotos = PRIVATE_PHOTO_CATEGORIES.has(r.category);
   return {
     kind: 'found' as const,
@@ -94,7 +95,7 @@ foundRouter.post('/', async (req, res) => {
   const userId = req.user!.id;
   if (b.itemLocation === 'handover_point' && !b.handoverStationId) throw new HttpError(400, 'validation_error', 'handoverStationId is required');
 
-  const existing = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE f.finder_id = $1 AND f.client_id = $2`, [userId, b.clientId]);
+  const existing = await pool.query(`SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE f.finder_id = $1 AND f.client_id = $2`, [userId, b.clientId]);
   if (existing.rows[0]) return res.status(200).json({ report: await finderView(existing.rows[0]) });
 
   await assertCanCreateReport(userId);
@@ -122,12 +123,14 @@ foundRouter.post('/', async (req, res) => {
       b.tripType, vehicleId, plate, b.stationId ?? null, b.route, lng, lat, b.foundAt, b.itemLocation,
       b.itemLocation === 'handover_point' ? b.handoverStationId : null, b.privateNote ? encrypt(b.privateNote) : null],
   );
-  const { rows } = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE f.finder_id = $1 AND f.client_id = $2`, [userId, b.clientId]);
+  const { rows } = await pool.query(`SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE f.finder_id = $1 AND f.client_id = $2`, [userId, b.clientId]);
+  // Acceptance criterion 3: matches are ready by the time the finder sees the confirmation.
+  if (inserted.rows[0]) await tryMatching('found', rows[0].id);
   res.status(inserted.rows[0] ? 201 : 200).json({ report: await finderView(rows[0]) });
 });
 
 foundRouter.get('/mine', async (req, res) => {
-  const { rows } = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE f.finder_id = $1 ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id]);
+  const { rows } = await pool.query(`SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE f.finder_id = $1 ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id]);
   res.json({ reports: await Promise.all(rows.map(finderView)) });
 });
 
@@ -165,7 +168,7 @@ foundRouter.get('/', async (req, res) => {
   }
   vals.push(f.limit);
   const { rows } = await pool.query(
-    `SELECT ${COLUMNS} FROM ${FROM} WHERE ${where.join(' AND ')} ORDER BY f.found_at DESC LIMIT $${vals.length}`,
+    `SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE ${where.join(' AND ')} ORDER BY f.found_at DESC LIMIT $${vals.length}`,
     vals,
   );
   res.json({ items: await Promise.all(rows.map(publicView)), nextBefore: rows.length === f.limit ? rows.at(-1).found_at : null });
@@ -173,7 +176,7 @@ foundRouter.get('/', async (req, res) => {
 
 foundRouter.get('/:id', async (req, res) => {
   if (!z.uuid().safeParse(req.params.id).success) throw new HttpError(404, 'not_found');
-  const { rows } = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE f.id = $1`, [req.params.id]);
+  const { rows } = await pool.query(`SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE f.id = $1`, [req.params.id]);
   const r = rows[0];
   if (!r) throw new HttpError(404, 'not_found');
   if (r.finder_id === req.user!.id) return res.json({ report: await finderView(r) });
@@ -218,6 +221,7 @@ foundRouter.patch('/:id', async (req, res) => {
     [cur.id, b.description !== undefined, b.description ?? null, b.color !== undefined, b.color ?? null, b.brand !== undefined, b.brand ?? null,
       b.route ?? null, b.privateNote !== undefined, b.privateNote ? encrypt(b.privateNote) : null, itemLocation, handover, b.status ?? null],
   );
-  const { rows } = await pool.query(`SELECT ${COLUMNS} FROM ${FROM} WHERE f.id = $1`, [cur.id]);
+  await tryMatching('found', cur.id);
+  const { rows } = await pool.query(`SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE f.id = $1`, [cur.id]);
   res.json({ report: await finderView(rows[0]) });
 });

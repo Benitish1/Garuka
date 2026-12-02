@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { pool } from '../db.js';
 import { decrypt, encrypt } from '../lib/crypto.js';
 import { HttpError } from '../lib/errors.js';
+import { tryMatching } from '../lib/matching.js';
 import { assertCanCreateReport } from '../lib/rateLimit.js';
 import { assertOwnFreePhotos, baseReport, pastDate, photosFor, pointSql, requireOtherName } from '../lib/reportSchemas.js';
 import { parseBody } from '../lib/validate.js';
@@ -19,7 +20,9 @@ const createSchema = z.object({
 });
 
 const COLUMNS = `id, client_id, category, category_other, description, color, brand, marks, photo_ids, trip_type, plate, route,
-  ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng, lost_at, secret_detail_enc, status, created_at, updated_at`;
+  ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng, lost_at, secret_detail_enc, status, created_at, updated_at,
+  (SELECT count(*)::int FROM matches m JOIN found_reports fr ON fr.id = m.found_id
+    WHERE m.lost_id = lost_reports.id AND m.status = 'suggested' AND fr.status = 'open') AS match_count`;
 
 /** Only ever sent to the owner. */
 async function ownView(r: any) {
@@ -41,6 +44,7 @@ async function ownView(r: any) {
     lostAt: r.lost_at,
     secretDetail: r.secret_detail_enc ? decrypt(r.secret_detail_enc) : null,
     status: r.status,
+    matchCount: r.match_count ?? 0,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -72,7 +76,8 @@ lostRouter.post('/', async (req, res) => {
     const again = await pool.query(`SELECT ${COLUMNS} FROM lost_reports WHERE owner_id = $1 AND client_id = $2`, [userId, b.clientId]);
     return res.status(200).json({ report: await ownView(again.rows[0]) });
   }
-  res.status(201).json({ report: await ownView(rows[0]) });
+  await tryMatching('lost', rows[0].id);
+  res.status(201).json({ report: await ownView(await findOwn(rows[0].id, userId)) });
 });
 
 lostRouter.get('/mine', async (req, res) => {
@@ -127,6 +132,7 @@ lostRouter.patch('/:id', async (req, res) => {
     } else sets.push('location = NULL');
   }
   if (!sets.length) return res.json({ report: await ownView(current) });
-  const { rows } = await pool.query(`UPDATE lost_reports SET ${sets.join(', ')}, updated_at = now() WHERE id = $1 RETURNING ${COLUMNS}`, vals);
-  res.json({ report: await ownView(rows[0]) });
+  await pool.query(`UPDATE lost_reports SET ${sets.join(', ')}, updated_at = now() WHERE id = $1`, vals);
+  await tryMatching('lost', current.id);
+  res.json({ report: await ownView(await findOwn(current.id, req.user!.id)) });
 });
