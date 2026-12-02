@@ -43,3 +43,9 @@ export const REPORTS_PER_HOUR = 10;
 export const REPORTS_PER_DAY = 30;
 export const UPLOADS_PER_HOUR = 40;
 export const MAX_PHOTOS_PER_REPORT = 3;
+
+/** FR-23: wrong answers before a claim is locked. */
+export const MAX_CLAIM_ATTEMPTS = 3;
+/** FR-38: claims one user can open per day. */
+export const CLAIMS_PER_DAY = 5;
+export const MESSAGES_PER_MINUTE = 20;

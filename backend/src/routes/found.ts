@@ -33,7 +33,7 @@ export const FOUND_FROM = `found_reports f
   LEFT JOIN stations fs ON fs.id = f.station_id`;
 
 /** Full view, for the finder only. */
-async function finderView(r: any) {
+export async function finderView(r: any) {
   return {
     kind: 'found' as const,
     id: r.id,
