@@ -9,7 +9,7 @@ Built from `SRS Transport Lost & Found Mobile App.pdf` in the stages from SRS se
 | 3 | Matching engine, browse found items, light/dark mode (FR-16 to FR-20) | Done |
 | 4 | Claims, verification, handover, chat, abuse reports (FR-21 to FR-28, FR-35) | Done |
 | 5 | Notifications: push, SMS fallback, notifications screen (FR-17, FR-30, FR-31) | Done |
-| 6 | Admin tools | Next |
+| 6 | Admin web dashboard, moderation, handover points, station inventory (FR-32 to FR-36, FR-39) | Done |
 
 ```
 backend/   Node.js + Express + TypeScript REST API, PostgreSQL/PostGIS
@@ -56,7 +56,7 @@ and shown on the code screen. For real SMS set `SMS_PROVIDER=africastalking` and
 
 ```powershell
 cd backend
-npm test          # 73 integration tests against the garuka_test database
+npm test          # 85 integration tests against the garuka_test database
 npm run typecheck
 cd ../mobile
 npm run typecheck
@@ -68,8 +68,9 @@ Manual check in the app:
 3. Choose **Driver**; on Home, tap **Add vehicle details** and save a plate.
 4. Open the profile icon (top right): change name and language, log out, log back in, delete the account.
 
-Staff and admin accounts are not self-service (FR-2). After the person has signed in once:
-`npm run set-role -- 0780000000 admin` (in `backend/`).
+Staff and admin accounts are not self-service (FR-2). Make the **first admin** after that person has signed in
+once in the app: `npm run set-role -- 0780000000 admin` (in `backend/`). After that, admins give staff and admin
+roles in the admin dashboard (**Users** → a user → **Change role**).
 
 Manual check of stage 2 (reports):
 1. Home → **I lost something**: pick a category, add a photo, fill the trip (transport, day, time, route), optionally a secret detail, **Send report**.
@@ -116,6 +117,52 @@ Expo Go cannot receive push on Android, so real push needs a development build o
 5. In `backend/.env` set `PUSH_PROVIDER=expo` and restart the API. Sign in on the phone and allow notifications.
 
 If `eas` fails because of the `&` in the folder name, rename the folder to `Lost-Found`.
+
+Manual check of stage 6 (admin tools):
+1. Make yourself admin (see above), then open **http://localhost:4000/admin** in a browser on the computer.
+   Sign in with the same phone number; the code is shown on the page in development.
+2. **Dashboard:** totals, recovery rate, busiest routes and lost items by category. Change the period.
+3. **Handover points:** add one (latitude/longitude, e.g. -1.9441, 30.0619; the **Map** link checks it on OpenStreetMap),
+   edit it, untick **Active**: it disappears from the app's handover point list.
+4. In the app, long-press a chat message or tap the flag on a claim to report it. In **Reports to review** it shows
+   what was reported. Open the user, **Suspend** (optionally removing their open reports): that phone is signed out
+   at once. **Lift suspension** undoes it. Then **Resolve** or **Dismiss** the report.
+5. **Lost & found:** open a report, **Remove report**: it leaves matching and browsing, its open claims end, and the
+   person who made it gets a notification. **Audit log** lists everything admins and staff did.
+6. **Staff:** in **Users**, give someone the role **Station staff** with a station. In the app (log out and in again),
+   Home shows **Station inventory**: tap **+** to log an item (the station is pre-filled), tap an item to mark it
+   received or stored, or "Owner collected it at the desk". Items unclaimed for 60 days appear under **Unclaimed**
+   with **Donate** / **Dispose of**. To try it without waiting, make an item old, from the project folder:
+   `docker compose exec db psql -U garuka -c "UPDATE found_reports SET found_at = now() - interval '61 days' WHERE id = '<id>'"`
+   (the id is in the admin dashboard). Staff get one notification about it at the next hourly check, or when the API restarts.
+
+## Stage 6 decisions
+
+- **Where (approved):** admins use a simple web dashboard served by the API at `/admin` (plain HTML and JavaScript,
+  no build step, English and Kinyarwanda). Station staff use their inventory screen in the app (screen 14).
+- **Scope (approved):** the Must items (FR-32, FR-35 review, FR-36) plus the Should items FR-33, FR-34 and FR-39.
+- **Admin sign-in** uses the same phone + OTP login; only accounts with the admin role get in. The session lasts
+  for the browser tab only. The page has a strict Content Security Policy, and text written by users is never
+  inserted as HTML.
+- **What admins see:** phone numbers partly hidden (search with the full number), never the owner's secret detail or
+  the finder's check detail, and chat only for a reported message. Every admin and staff action goes to the audit log.
+- **Removing a report** keeps it on record with status **Removed** and the reason. It leaves matching and browsing,
+  its suggested matches and open claims end, and the people involved are told. The owner cannot reopen it.
+- **Suspending a user** signs them out everywhere at once, stops their notifications, ends their open claims, and can
+  also remove their open reports. It can be lifted. Admins cannot suspend or demote themselves.
+- **Closing a report to review** closes every report about the same message, claim, user or report together.
+- **Busiest routes** group the route text without case or extra spaces ("Nyabugogo - Remera" and "nyabugogo  -  remera"
+  count together). Route names typed very differently still count apart; a fixed route list could fix that later.
+- **Recovery rate** = lost reports in the period that ended **Returned**, divided by all lost reports in the period.
+- **Station inventory (FR-33):** received → stored → returned at the desk. An item with an **approved in-app claim** is
+  handed over with the owner's code in the claim instead, so both reports close properly. Items logged by staff at
+  their own station start as **received** (FR-14; there is no barcode scanning).
+- **Unclaimed items (FR-34):** after `UNCLAIMED_DAYS` (default 60, in `backend/.env`) an item at a station with no
+  open claim can be **donated** or **disposed of**. Staff are told once per item batch.
+- **Deactivated handover points** disappear from the app; items already there stay in that station's inventory.
+- **Photo access tightened:** staff now see photos only of items at their own station (before, any staff account
+  could open any photo).
+- Kinyarwanda texts in the dashboard and app are drafts and need review by a native speaker.
 
 ## Stage 5 decisions
 
