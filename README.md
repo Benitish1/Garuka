@@ -10,6 +10,10 @@ Built from `SRS Transport Lost & Found Mobile App.pdf` in the stages from SRS se
 | 4 | Claims, verification, handover, chat, abuse reports (FR-21 to FR-28, FR-35) | Done |
 | 5 | Notifications: push, SMS fallback, notifications screen (FR-17, FR-30, FR-31) | Done |
 | 6 | Admin web dashboard, moderation, handover points, station inventory (FR-32 to FR-36, FR-39) | Done |
+| + | Finishing: data saver (NFR-5), trust badge (FR-37), handover points screen (screen 11), S3 photo storage, production deployment with HTTPS and daily backups (NFR-9, NFR-14) | Done |
+
+Not built, because the SRS puts them in later phases: image similarity matching (FR-19, Phase 2), automatic blur of
+ID cards and screens (FR-15), thank-you tips by mobile money (FR-29, Phase 3), USSD/WhatsApp bot (Phase 3).
 
 ```
 backend/   Node.js + Express + TypeScript REST API, PostgreSQL/PostGIS
@@ -56,7 +60,7 @@ and shown on the code screen. For real SMS set `SMS_PROVIDER=africastalking` and
 
 ```powershell
 cd backend
-npm test          # 85 integration tests against the garuka_test database
+npm test          # 87 integration tests against the garuka_test database (the S3 one runs when `docker compose --profile s3 up -d` is running)
 npm run typecheck
 cd ../mobile
 npm run typecheck
@@ -135,6 +139,49 @@ Manual check of stage 6 (admin tools):
    with **Donate** / **Dispose of**. To try it without waiting, make an item old, from the project folder:
    `docker compose exec db psql -U garuka -c "UPDATE found_reports SET found_at = now() - interval '61 days' WHERE id = '<id>'"`
    (the id is in the admin dashboard). Staff get one notification about it at the next hourly check, or when the API restarts.
+
+Manual check of the finishing work:
+1. Home → **Handover points**: the list (tap **Near me** for nearest first), **Map** with every point, **Directions**
+   opens the phone's map app, the phone number calls the desk.
+2. Profile → **Data saver** on: item photos load as thumbnails; tap one to load it full size.
+3. After a return is confirmed (stage 4 steps), the finder's Profile shows the **trust badge** with 1 returned, and an
+   owner claiming another item from that finder sees the badge on the claim.
+
+## Deploy to production
+
+Everything runs with Docker on one Linux server (VPS) with a domain name. HTTPS certificates are automatic.
+1. Point a domain (e.g. `api.garuka.rw`) at the server's IP address (DNS A record). Open ports 80 and 443.
+2. On the server, get the code, then: `cp .env.production.example .env.production` and fill in every value
+   (the file explains how to make the secrets; it is in `.gitignore`).
+3. `docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`
+4. Check `https://<your domain>/health` shows `{"ok":true}`. Sign in once in the app, then make the first admin:
+   `docker compose -f docker-compose.prod.yml exec api node dist/scripts/set-role.js <phone> admin`.
+   The admin dashboard is at `https://<your domain>/admin`.
+5. Build the app: in `mobile/eas.json`, replace `https://api.example.com` with your domain, then
+   `eas build --profile preview --platform android` (an APK to share) or `--profile production` (for the Play Store).
+
+What runs: PostgreSQL/PostGIS, the API, SeaweedFS (private S3-compatible photo storage), Caddy (HTTPS) and a backup job.
+- **Backups (NFR-14):** a database dump every night in `./backups` on the server, kept 14 days (`BACKUP_KEEP_DAYS`).
+  Copy that folder off the server regularly (e.g. to another machine or cloud storage). Restore with
+  `docker compose -f docker-compose.prod.yml exec -T backup pg_restore --clean --if-exists -d garuka /backups/<file>.dump`.
+  Photos live in the `s3data` Docker volume; back it up too, or use a managed service (Cloudflare R2, AWS S3) by
+  changing the `S3_*` values and removing the `s3` service.
+- **Updates:** get the new code, run the same `up -d --build` command. Database migrations apply automatically on start.
+- The API refuses to start in production with development settings (console SMS, console push, photos on local disk).
+
+## Finishing decisions
+
+- **Photo storage (approved in stage 2):** `STORAGE=s3` works with any S3-compatible service. The production stack
+  includes SeaweedFS because MinIO no longer publishes free Docker images. The bucket is private; photos are only
+  served through the API's permission checks. The bucket is created on first start.
+- **Data saver (NFR-5):** off by default; when on, only thumbnails (about 320 px) load until a photo is tapped.
+- **Trust badge (FR-37):** shown in the finder's profile and to an owner on a claim for an item the finder still holds.
+  It shows only the number of items returned, never who the finder is.
+- **Handover points screen (screen 11):** list and OpenStreetMap map. Station names are passed to the map as data,
+  never as HTML.
+- **SMS gateway failures** now show "We could not send the SMS" instead of a generic error, and the person can ask
+  again at once.
+- **Line endings:** shell scripts are forced to LF (`.gitattributes`), since a Windows CRLF breaks them on Linux.
 
 ## Stage 6 decisions
 
