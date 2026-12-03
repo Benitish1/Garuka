@@ -5,3 +5,5 @@ dist/
 .expo/
 backend/uploads/
 backend/uploads-test/
+.env.production
+backups/

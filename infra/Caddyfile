@@ -1,0 +1,9 @@
+# HTTPS for the Garuka API and admin dashboard (NFR-9). Caddy gets the certificate automatically.
+{$DOMAIN} {
+	encode gzip zstd
+	# Photos are at most a few MB; the API sets its own limits.
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy api:4000
+}
