@@ -18,11 +18,16 @@ export default function NewClaim() {
   const { foundId, category, lostId } = useLocalSearchParams<{ foundId: string; category: string; lostId?: string }>();
   const [options, setOptions] = useState<LostReport[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  // Opened from a match with the lost report already known: the claim is sent straight away.
+  const [busy, setBusy] = useState(!!lostId);
 
-  async function claim(withLost: string) {
+  function claim(withLost: string) {
     setBusy(true);
     setError(null);
+    void send(withLost);
+  }
+
+  async function send(withLost: string) {
     try {
       const r = await api<{ claim: Claim }>('/claims', { method: 'POST', body: { foundId, lostId: withLost } });
       router.replace({ pathname: '/claims/[id]', params: { id: r.claim.id } });
@@ -34,7 +39,7 @@ export default function NewClaim() {
 
   useEffect(() => {
     if (lostId) {
-      void claim(lostId);
+      void send(lostId);
       return;
     }
     api<{ reports: LostReport[] }>('/lost/mine')
