@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase service account keys (upload to Expo with eas credentials; never commit)
+*firebase-adminsdk*.json

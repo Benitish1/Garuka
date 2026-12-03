@@ -42,6 +42,12 @@
         {
           "locationWhenInUsePermission": "Garuka uses your location to mark where an item was lost or found and to show nearby handover points."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B6E4F"
+        }
       ]
     ],
     "scheme": "garuka",

@@ -3,6 +3,7 @@ import { currentLanguage, loadSavedLanguage, setLanguage, type LanguageCode } fr
 import { api, ApiError, refreshSession, tokenStore } from './api';
 import { clearLocalData } from './db';
 import { clearOutbox } from './outbox';
+import { forgetPushToken, unregisterPush } from './push';
 import type { TokenPair, User } from './types';
 
 interface AuthState {
@@ -75,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return user;
       },
       async logout() {
+        await unregisterPush();
         const refreshToken = await tokenStore.getRefresh();
         if (refreshToken) await api('/auth/logout', { method: 'POST', auth: false, body: { refreshToken } }).catch(() => {});
         await signOutLocally();
@@ -84,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Nothing of a deleted account stays on the phone either.
         if (user) await clearOutbox(user.id);
         await clearLocalData();
+        await forgetPushToken();
         await signOutLocally();
       },
     }),
