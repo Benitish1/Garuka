@@ -83,7 +83,12 @@
       "system": "Phone setting",
       "light": "Light",
       "dark": "Dark"
-    }
+    },
+    "dataSaver": "Data saver",
+    "dataSaverOn": "On: thumbnails only",
+    "dataSaverOff": "Off: full photos",
+    "dataSaverHint": "Small photos use less mobile data. Tap a photo to see it full size.",
+    "loadFullPhoto": "Load full photo"
   },
   "roles": {
     "passenger": "Passenger",
@@ -141,7 +146,8 @@
     "item_not_open": "This item is no longer in the inventory.",
     "no_station": "Your account is not linked to a station.",
     "staff_only": "Only station staff can do this.",
-    "report_removed": "This report was removed."
+    "report_removed": "This report was removed.",
+    "sms_failed": "We could not send the SMS. Please try again in a moment."
   },
   "categories": {
     "phone": "Phone",
@@ -515,6 +521,27 @@
       "donatedBody": "The item leaves the inventory for good.",
       "disposedTitle": "Dispose of this item?",
       "disposedBody": "The item leaves the inventory for good."
+    }
+  },
+  "trust": {
+    "title": "Trust badge",
+    "badge": "Trusted finder · {{n}} returned",
+    "new": "New finder",
+    "hint": "Each item you return to its owner through Garuka adds to your badge. Owners see it when they claim an item you found."
+  },
+  "stations": {
+    "title": "Handover points",
+    "tileHint": "Safe places to hand over or collect items",
+    "hint": "Station desks, partner shops and police posts where items can be handed over safely.",
+    "list": "List",
+    "map": "Map",
+    "nearMe": "Near me",
+    "hours": "Open",
+    "directions": "Directions",
+    "kind": {
+      "station": "Station desk",
+      "partner_shop": "Partner shop",
+      "police_post": "Police post"
     }
   }
 }

@@ -83,7 +83,12 @@
       "system": "Uko telefoni iteye",
       "light": "Urumuri",
       "dark": "Umwijima"
-    }
+    },
+    "dataSaver": "Kuzigama interineti",
+    "dataSaverOn": "Birakora: amafoto mato gusa",
+    "dataSaverOff": "Ntibikora: amafoto yuzuye",
+    "dataSaverHint": "Amafoto mato akoresha interineti nke. Kanda ku ifoto uyibone yuzuye.",
+    "loadFullPhoto": "Fungura ifoto yuzuye"
   },
   "roles": {
     "passenger": "Umugenzi",
@@ -141,7 +146,8 @@
     "item_not_open": "Iki kintu ntikikiri mu bubiko.",
     "no_station": "Konti yawe ntihuzwa na sitasiyo.",
     "staff_only": "Abakozi ba sitasiyo gusa ni bo babikora.",
-    "report_removed": "Iyi raporo yakuweho."
+    "report_removed": "Iyi raporo yakuweho.",
+    "sms_failed": "Ntitwashoboye kohereza SMS. Ongera ugerageze mu kanya."
   },
   "categories": {
     "phone": "Telefoni",
@@ -515,6 +521,27 @@
       "donatedBody": "Ikintu kizava mu bubiko burundu.",
       "disposedTitle": "Kujugunya iki kintu?",
       "disposedBody": "Ikintu kizava mu bubiko burundu."
+    }
+  },
+  "trust": {
+    "title": "Ikimenyetso cy'icyizere",
+    "badge": "Uwizewe · yasubije {{n}}",
+    "new": "Utangiye",
+    "hint": "Buri kintu usubiza nyiracyo ukoresheje Garuka cyongera ikimenyetso cyawe. Ba nyirabyo bakibona iyo basabye ikintu wabonye."
+  },
+  "stations": {
+    "title": "Aho ibintu bisubirizwa",
+    "tileHint": "Ahantu hizewe ho gutanga cyangwa gufata ibintu",
+    "hint": "Biro za sitasiyo, amaduka y'abafatanyabikorwa n'aho polisi ikorera, aho ibintu bisubirizwa mu mutekano.",
+    "list": "Urutonde",
+    "map": "Ikarita",
+    "nearMe": "Hafi yanjye",
+    "hours": "Amasaha",
+    "directions": "Inzira",
+    "kind": {
+      "station": "Biro ya sitasiyo",
+      "partner_shop": "Iduka ry'umufatanyabikorwa",
+      "police_post": "Polisi"
     }
   }
 }
