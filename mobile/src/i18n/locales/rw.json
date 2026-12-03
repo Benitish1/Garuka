@@ -134,7 +134,14 @@
     "claim_not_pending": "Iki gisabwa ntikikigenzurwa.",
     "claim_not_approved": "Iki gisabwa nticyemejwe.",
     "claim_not_pending_or_approved": "Iki gisabwa cyarafunzwe.",
-    "claim_not_approved_or_returned": "Iki gisabwa nticyemejwe."
+    "claim_not_approved_or_returned": "Iki gisabwa nticyemejwe.",
+    "use_claim_handover": "Iki kintu gifite igisabwa cyemejwe. Koresha kode ya nyiracyo iri mu gisabwa.",
+    "not_unclaimed_yet": "Iki kintu ntikiramara igihe gihagije kidasabwa.",
+    "item_has_claims": "Hari uwasabye iki kintu. Banza urebe igisabwa.",
+    "item_not_open": "Iki kintu ntikikiri mu bubiko.",
+    "no_station": "Konti yawe ntihuzwa na sitasiyo.",
+    "staff_only": "Abakozi ba sitasiyo gusa ni bo babikora.",
+    "report_removed": "Iyi raporo yakuweho."
   },
   "categories": {
     "phone": "Telefoni",
@@ -168,7 +175,8 @@
     "failed": "Ntibyoherejwe",
     "open": "Kirashakishwa",
     "returned": "Cyasubijwe",
-    "closed": "Byafunzwe"
+    "closed": "Byafunzwe",
+    "removed": "Byakuweho"
   },
   "months": {
     "0": "Mut",
@@ -277,7 +285,8 @@
     "closeLost": "Nacyibonye / funga",
     "reopen": "Yongere ufungure",
     "when": "Ryari",
-    "tapToShow": "Kanda urebe"
+    "tapToShow": "Kanda urebe",
+    "removedBody": "Iyi raporo yakuweho na Garuka kubera kutubahiriza amategeko. Ntikigaragara ku muntu n'umwe."
   },
   "match": {
     "screenTitle": "Ibishobora guhura",
@@ -453,7 +462,59 @@
       "handover_reminder": "Gusubiza ikintu ntibirarangira. Mubirangize nimuhura.",
       "item_returned": "Ikintu cyasubijwe nyiracyo. Murakoze!",
       "message": "Ubutumwa bushya ku gisabwa.",
-      "generic": "Ufite amakuru mashya."
+      "generic": "Ufite amakuru mashya.",
+      "report_removed": "Imwe muri raporo zawe yakuweho kubera kutubahiriza amategeko.",
+      "items_unclaimed": "Ibintu {{n}} biri kuri sitasiyo yawe bimaze iminsi {{days}} nta wubisaba."
+    }
+  },
+  "station": {
+    "title": "Ububiko bwa sitasiyo",
+    "tileHint": "Ibintu byasigwe kuri sitasiyo yawe",
+    "summary": "Ibintu {{open}} bitegereje ba nyirabyo",
+    "summaryUnclaimed": "{{n}} bimaze iminsi irenga {{days}} bidasabwa",
+    "logItem": "Andika ikintu cyabonetse",
+    "filter": {
+      "open": "Bitegereje",
+      "unclaimed": "Bidasabwa",
+      "done": "Byarangiye"
+    },
+    "empty": {
+      "open": "Nta kintu gitegereje. Kanda + wandike ikintu bakuzaniye.",
+      "unclaimed": "Nta kintu kimaze igihe kirekire kidasabwa.",
+      "done": "Nta kintu cyarangiye kirahari."
+    },
+    "unclaimedHint": "Ibi bintu bimaze iminsi irenga {{days}} nta wubisaba. Ushobora kubitanga cyangwa kubijugunya.",
+    "unclaimedBadge": "Kimaze igihe kidasabwa",
+    "checkDetail": "Ikimenyetso cyo kugenzura",
+    "approvedHint": "Igisabwa cya nyiracyo cyemejwe. Mumuhe ikintu ukoresheje kode ye y'imibare 6 iri mu gisabwa.",
+    "noStation": "Konti yawe y'umukozi ntirahuzwa na sitasiyo. Saba umuyobozi ayihuze.",
+    "claim": {
+      "pending": "Hari uwagisabye",
+      "approved": "Igisabwa cyemejwe: dutegereje nyiracyo"
+    },
+    "inventory": {
+      "none": "Ntikirakirwa",
+      "received": "Cyakiriwe",
+      "stored": "Cyabitswe",
+      "returned": "Cyasubijwe kuri biro",
+      "disposed": "Cyajugunywe",
+      "donated": "Cyatanzwe"
+    },
+    "action": {
+      "openClaim": "Fungura igisabwa",
+      "received": "Emeza ko cyakiriwe",
+      "stored": "Emeza ko cyabitswe",
+      "returned": "Nyiracyo yagifatiye kuri biro",
+      "donated": "Gitange",
+      "disposed": "Kijugunye"
+    },
+    "confirm": {
+      "returnedTitle": "Nyiracyo yagifashe?",
+      "returnedBody": "Tanga ikintu umaze kugenzura ko ari nyiracyo, urugero umubaza ikintu nyiracyo wenyine azi. Ibindi bisabwa kuri iki kintu bizarangira.",
+      "donatedTitle": "Gutanga iki kintu?",
+      "donatedBody": "Ikintu kizava mu bubiko burundu.",
+      "disposedTitle": "Kujugunya iki kintu?",
+      "disposedBody": "Ikintu kizava mu bubiko burundu."
     }
   }
 }

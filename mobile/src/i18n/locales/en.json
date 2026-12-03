@@ -134,7 +134,14 @@
     "claim_not_pending": "This claim is no longer being checked.",
     "claim_not_approved": "This claim is not approved.",
     "claim_not_pending_or_approved": "This claim is closed.",
-    "claim_not_approved_or_returned": "This claim is not approved."
+    "claim_not_approved_or_returned": "This claim is not approved.",
+    "use_claim_handover": "This item has an approved claim. Use the owner's code in the claim to hand it over.",
+    "not_unclaimed_yet": "This item has not been unclaimed long enough yet.",
+    "item_has_claims": "Someone has claimed this item. Check the claim first.",
+    "item_not_open": "This item is no longer in the inventory.",
+    "no_station": "Your account is not linked to a station.",
+    "staff_only": "Only station staff can do this.",
+    "report_removed": "This report was removed."
   },
   "categories": {
     "phone": "Phone",
@@ -168,7 +175,8 @@
     "failed": "Could not send",
     "open": "Searching",
     "returned": "Returned",
-    "closed": "Closed"
+    "closed": "Closed",
+    "removed": "Removed"
   },
   "months": {
     "0": "Jan",
@@ -277,7 +285,8 @@
     "closeLost": "I got it back / close",
     "reopen": "Open again",
     "when": "When",
-    "tapToShow": "Tap to show"
+    "tapToShow": "Tap to show",
+    "removedBody": "This report was removed by Garuka for breaking the rules. It is no longer shown to anyone."
   },
   "match": {
     "screenTitle": "Possible matches",
@@ -453,7 +462,59 @@
       "handover_reminder": "The handover is not finished yet. Complete it when you meet.",
       "item_returned": "The item was handed over. Thank you!",
       "message": "New message about a claim.",
-      "generic": "You have an update."
+      "generic": "You have an update.",
+      "report_removed": "One of your reports was removed for breaking the rules.",
+      "items_unclaimed": "{{n}} items at your station have been unclaimed for {{days}} days."
+    }
+  },
+  "station": {
+    "title": "Station inventory",
+    "tileHint": "Items left at your station",
+    "summary": "{{open}} items waiting for their owner",
+    "summaryUnclaimed": "{{n}} unclaimed over {{days}} days",
+    "logItem": "Log a found item",
+    "filter": {
+      "open": "Waiting",
+      "unclaimed": "Unclaimed",
+      "done": "Finished"
+    },
+    "empty": {
+      "open": "No items waiting. Tap + to log an item someone brought in.",
+      "unclaimed": "No items have stayed unclaimed too long.",
+      "done": "No finished items yet."
+    },
+    "unclaimedHint": "These items have waited more than {{days}} days with no claim. You can donate them or dispose of them.",
+    "unclaimedBadge": "Unclaimed for a long time",
+    "checkDetail": "Hidden check detail",
+    "approvedHint": "An owner's claim is approved. Hand the item over with the owner's 6-digit code in the claim.",
+    "noStation": "Your staff account is not linked to a station yet. Ask an admin to link it.",
+    "claim": {
+      "pending": "Someone claims this item",
+      "approved": "Claim approved: waiting for the owner"
+    },
+    "inventory": {
+      "none": "Not checked in yet",
+      "received": "Received",
+      "stored": "Stored",
+      "returned": "Returned at the desk",
+      "disposed": "Disposed of",
+      "donated": "Donated"
+    },
+    "action": {
+      "openClaim": "Open the claim",
+      "received": "Mark as received",
+      "stored": "Mark as stored",
+      "returned": "Owner collected it at the desk",
+      "donated": "Donate",
+      "disposed": "Dispose of"
+    },
+    "confirm": {
+      "returnedTitle": "Owner collected it?",
+      "returnedBody": "Only hand items over after checking the person is the owner, for example by asking about a detail only the owner knows. Open claims on this item will end.",
+      "donatedTitle": "Donate this item?",
+      "donatedBody": "The item leaves the inventory for good.",
+      "disposedTitle": "Dispose of this item?",
+      "disposedBody": "The item leaves the inventory for good."
     }
   }
 }
