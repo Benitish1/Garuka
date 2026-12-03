@@ -44,6 +44,8 @@ export default function ReportDetail() {
   }, [kind, id, user?.id, t]);
 
   useEffect(() => {
+    // State is set only after the request returns, not synchronously in the effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
@@ -141,6 +143,7 @@ export default function ReportDetail() {
       {report.status === 'open' ? (
         <Button variant="danger" icon="archive-outline" title={t(report.kind === 'lost' ? 'report.closeLost' : 'report.close')} onPress={confirmClose} disabled={busy} />
       ) : null}
+      {report.status === 'removed' ? <Body muted>{t('report.removedBody')}</Body> : null}
       {report.status === 'closed' ? (
         <Button variant="outline" icon="restore" title={t('report.reopen')} onPress={() => patch({ status: 'open' })} loading={busy} />
       ) : null}

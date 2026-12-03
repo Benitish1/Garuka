@@ -35,8 +35,10 @@ export default function NewFoundReport() {
   const [route, setRoute] = useState('');
   const [plate, setPlate] = useState('');
   const [location, setLocation] = useState<GeoPoint | null>(null);
-  const [itemLocation, setItemLocation] = useState<'with_finder' | 'handover_point' | null>(null);
-  const [handoverStationId, setHandoverStationId] = useState<string | null>(null);
+  // Flow C / FR-14: station staff log items into their own station's inventory.
+  const myStation = user?.role === 'staff' ? user.stationId : null;
+  const [itemLocation, setItemLocation] = useState<'with_finder' | 'handover_point' | null>(myStation ? 'handover_point' : null);
+  const [handoverStationId, setHandoverStationId] = useState<string | null>(myStation);
   const [color, setColor] = useState('');
   const [description, setDescription] = useState('');
   const [privateNote, setPrivateNote] = useState('');

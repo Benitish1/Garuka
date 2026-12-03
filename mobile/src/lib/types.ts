@@ -38,7 +38,7 @@ export interface GeoPoint {
   lng: number;
 }
 
-export type ReportStatus = 'open' | 'returned' | 'closed';
+export type ReportStatus = 'open' | 'returned' | 'closed' | 'removed';
 
 interface ReportBase {
   id: string;

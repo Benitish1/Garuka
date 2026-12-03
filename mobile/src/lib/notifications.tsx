@@ -9,7 +9,7 @@ import { registerForPush, type PushStatus } from './push';
 export interface AppNotification {
   id: string;
   type: string;
-  data: { lostId?: string; claimId?: string; category?: string; count?: number; attemptsLeft?: number };
+  data: { lostId?: string; claimId?: string; category?: string; count?: number; attemptsLeft?: number; days?: number; kind?: string };
   read: boolean;
   createdAt: string;
 }
@@ -27,6 +27,7 @@ const Ctx = createContext<NotificationsState | null>(null);
 
 /** The screen a notification leads to. */
 export function hrefFor(type: string, data: AppNotification['data']): Href | null {
+  if (type === 'items_unclaimed') return '/station';
   if (type === 'match_new' && data.lostId) return { pathname: '/matches/[lostId]', params: { lostId: data.lostId } };
   if (type === 'message' && data.claimId) return { pathname: '/claims/[id]/chat', params: { id: data.claimId } };
   if (data.claimId) return { pathname: '/claims/[id]', params: { id: data.claimId } };

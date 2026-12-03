@@ -26,6 +26,8 @@ const ICONS: Record<string, IconName> = {
   handover_reminder: 'clock-alert',
   item_returned: 'party-popper',
   message: 'chat',
+  report_removed: 'cancel',
+  items_unclaimed: 'warehouse',
 };
 
 function Row({ n, onPress }: { n: AppNotification; onPress: () => void }) {
@@ -35,7 +37,7 @@ function Row({ n, onPress }: { n: AppNotification; onPress: () => void }) {
   const text =
     n.type === 'match_new' && (n.data.count ?? 1) > 1
       ? t('notifications.types.match_new_many', { count: n.data.count })
-      : t(`notifications.types.${n.type}`, { n: n.data.attemptsLeft ?? 0, defaultValue: t('notifications.types.generic') });
+      : t(`notifications.types.${n.type}`, { n: n.data.attemptsLeft ?? n.data.count ?? 0, days: n.data.days ?? 60, defaultValue: t('notifications.types.generic') });
   return (
     <Pressable
       accessibilityRole="button"

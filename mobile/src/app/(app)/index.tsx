@@ -70,6 +70,9 @@ export default function Home() {
           <Tile icon="car-info" title={t('profile.addVehicle')} subtitle={t('vehicle.hint')} onPress={() => router.push('/vehicle')} />
         ) : null}
 
+        {user?.role === 'staff' ? (
+          <Tile big icon="warehouse" title={t('station.title')} subtitle={t('station.tileHint')} onPress={() => router.push('/station')} />
+        ) : null}
         <Tile big icon="magnify" title={t('home.lost')} color={c.lost} onPress={() => router.push('/lost/new')} />
         <Tile big icon="hand-extended" title={t('home.found')} onPress={() => router.push('/found/new')} />
         {claims?.length ? (

@@ -6,7 +6,7 @@ import { CATEGORY_ICONS, type Category } from '@/lib/catalog';
 import { useTheme } from '@/lib/appearance';
 import { font, radius, space } from '@/lib/theme';
 
-export type CardStatus = 'pending' | 'sending' | 'failed' | 'open' | 'returned' | 'closed';
+export type CardStatus = 'pending' | 'sending' | 'failed' | 'open' | 'returned' | 'closed' | 'removed';
 
 const STATUS_ICON = {
   pending: 'cloud-upload-outline',
@@ -15,6 +15,7 @@ const STATUS_ICON = {
   open: 'magnify',
   returned: 'check-decagram',
   closed: 'archive-outline',
+  removed: 'cancel',
 } as const;
 
 export function ReportCard({ kind, category, categoryOther, subtitle, status, thumb, localThumb, matchCount, onPress }: {
@@ -31,7 +32,7 @@ export function ReportCard({ kind, category, categoryOther, subtitle, status, th
   const { t } = useTranslation();
   const c = useTheme();
   const tint = kind === 'lost' ? c.lost : c.primary;
-  const statusColor = status === 'failed' ? c.danger : status === 'returned' ? c.success : c.textMuted;
+  const statusColor = status === 'failed' || status === 'removed' ? c.danger : status === 'returned' ? c.success : c.textMuted;
   const title = category === 'other' && categoryOther ? categoryOther : t(`categories.${category}`);
   const image = localThumb ? { uri: localThumb } : thumb ? photoSource(thumb) : null;
 
