@@ -68,7 +68,7 @@ const I18N = {
     itemLocation: { with_finder: 'With the finder', handover_point: 'At a handover point' },
     inventory: { received: 'Received', stored: 'Stored', returned: 'Returned at the desk', disposed: 'Disposed of', donated: 'Donated' },
     errors: {
-      generic: 'Something went wrong. Please try again.', invalid_phone: 'That phone number does not look right.',
+      generic: 'Something went wrong. Please try again.', sms_failed: 'We could not send the SMS. Please try again in a moment.', invalid_phone: 'That phone number does not look right.',
       otp_incorrect: 'Wrong code.', otp_expired: 'The code has expired. Ask for a new one.', otp_too_many_attempts: 'Too many wrong codes. Ask for a new one.',
       otp_cooldown: 'Wait a minute before asking for a new code.', otp_too_many_requests: 'Too many codes asked. Try again later.',
       account_suspended: 'This account is suspended.', forbidden: 'Admins only.', not_found: 'Not found.', validation_error: 'Please check the form.',
@@ -143,7 +143,7 @@ const I18N = {
     itemLocation: { with_finder: 'Kiri ku wakibonye', handover_point: 'Kiri aho bisubirizwa' },
     inventory: { received: 'Cyakiriwe', stored: 'Cyabitswe', returned: 'Cyasubijwe kuri biro', disposed: 'Cyajugunywe', donated: 'Cyatanzwe' },
     errors: {
-      generic: 'Habaye ikibazo. Ongera ugerageze.', invalid_phone: 'Iyo nimero ntisa neza.',
+      generic: 'Habaye ikibazo. Ongera ugerageze.', sms_failed: 'Ntitwashoboye kohereza SMS. Ongera ugerageze mu kanya.', invalid_phone: 'Iyo nimero ntisa neza.',
       otp_incorrect: 'Kode si yo.', otp_expired: 'Kode yarengeje igihe. Saba indi.', otp_too_many_attempts: 'Kode nyinshi zitari zo. Saba indi.',
       otp_cooldown: 'Tegereza umunota mbere yo gusaba indi kode.', otp_too_many_requests: 'Wasabye kode nyinshi. Ongera ugerageze nyuma.',
       account_suspended: 'Iyi konti yarahagaritswe.', forbidden: 'Abayobozi gusa.', not_found: 'Ntibibonetse.', validation_error: 'Reba neza ibyo wujuje.',

@@ -1,9 +1,24 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { setSmsProvider } from '../src/lib/sms.js';
 import { app, login, newPhone, pool, request, sent } from './helpers.js';
 
 afterAll(() => pool.end());
 
 describe('OTP login (FR-1)', () => {
+  it('when the SMS gateway fails, says so and lets the person try again at once', async () => {
+    const phone = newPhone();
+    setSmsProvider({ async send() { throw new Error('gateway down'); } });
+    try {
+      const r = await request(app).post('/auth/otp/request').send({ phone });
+      expect(r.status).toBe(503);
+      expect(r.body.error).toBe('sms_failed');
+    } finally {
+      setSmsProvider({ async send(to, message) { sent.push({ to, message }); } });
+    }
+    // No 60-second wait: the failed code was forgotten.
+    expect((await request(app).post('/auth/otp/request').send({ phone })).status).toBe(200);
+  });
+
   it('sends a 6 digit code by SMS and signs up a new user', async () => {
     const phone = newPhone();
     const r1 = await request(app).post('/auth/otp/request').send({ phone });

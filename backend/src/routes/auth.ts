@@ -41,11 +41,18 @@ authRouter.post('/otp/request', ipLimiter, async (req, res) => {
   const code = randomDigits(6);
   // Only the newest code is valid: older unused ones are consumed.
   await pool.query('UPDATE otp_codes SET consumed_at = now() WHERE phone_hash = $1 AND consumed_at IS NULL', [phoneHash]);
-  await pool.query(
-    `INSERT INTO otp_codes (phone_hash, code_hash, expires_at) VALUES ($1, $2, now() + make_interval(secs => $3))`,
+  const otp = await pool.query(
+    `INSERT INTO otp_codes (phone_hash, code_hash, expires_at) VALUES ($1, $2, now() + make_interval(secs => $3)) RETURNING id`,
     [phoneHash, keyedHash(`${phone}:${code}`), OTP_TTL_SECONDS],
   );
-  await sms.send(phone, `Your Garuka code is ${code}. It expires in ${OTP_TTL_SECONDS / 60} minutes. Do not share it.`);
+  try {
+    await sms.send(phone, `Your Garuka code is ${code}. It expires in ${OTP_TTL_SECONDS / 60} minutes. Do not share it.`);
+  } catch (e) {
+    // The gateway is down or rejected the message: forget this code so the person can try again at once.
+    console.error('OTP SMS failed:', (e as Error).message);
+    await pool.query('DELETE FROM otp_codes WHERE id = $1', [otp.rows[0].id]);
+    throw new HttpError(503, 'sms_failed');
+  }
 
   res.json({
     ok: true,
