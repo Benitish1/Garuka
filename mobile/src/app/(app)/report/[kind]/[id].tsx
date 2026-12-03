@@ -1,10 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { ItemPhoto, StationPicker } from '@/components/forms';
 import { Body, Button, ErrorText, Label, Screen, Title } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
+import { showDialog } from '@/lib/dialog';
 import { useAuth } from '@/lib/auth';
 import { cacheGet } from '@/lib/db';
 import { shortDate } from '@/lib/format';
@@ -63,10 +64,15 @@ export default function ReportDetail() {
   }
 
   function confirmClose() {
-    Alert.alert(t('report.closeTitle'), t(kind === 'lost' ? 'report.closeLostBody' : 'report.closeFoundBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('report.close'), style: 'destructive', onPress: () => patch({ status: 'closed' }) },
-    ]);
+    showDialog({
+      title: t('report.closeTitle'),
+      message: t(kind === 'lost' ? 'report.closeLostBody' : 'report.closeFoundBody'),
+      icon: 'archive-outline',
+      buttons: [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('report.close'), style: 'destructive', onPress: () => patch({ status: 'closed' }) },
+      ],
+    });
   }
 
   if (!report) {

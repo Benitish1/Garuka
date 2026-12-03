@@ -2,12 +2,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, FlatList, Modal, Pressable, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip, ChipRow, RemotePhoto } from '@/components/forms';
 import { Body, Button, Title, type IconName } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
 import { useTheme } from '@/lib/appearance';
+import { showDialog } from '@/lib/dialog';
 import { CATEGORY_ICONS, type Category } from '@/lib/catalog';
 import { shortDate } from '@/lib/format';
 import { font, radius, space, TAP } from '@/lib/theme';
@@ -90,15 +91,20 @@ export default function StationInventory() {
       await api(`/station/items/${item.id}/status`, { method: 'POST', body: { status } });
       void load(filter);
     } catch (e) {
-      Alert.alert(t(errorKey(e)));
+      showDialog({ title: t(errorKey(e)), tone: 'danger' });
     }
   }
 
   function confirm(item: Item, status: InventoryStatus) {
-    Alert.alert(t(`station.confirm.${status}Title`), t(`station.confirm.${status}Body`), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t(`station.action.${status}`), style: status === 'returned' ? 'default' : 'destructive', onPress: () => void setStatus(item, status) },
-    ]);
+    showDialog({
+      title: t(`station.confirm.${status}Title`),
+      message: t(`station.confirm.${status}Body`),
+      icon: status === 'returned' ? 'account-check' : status === 'donated' ? 'hand-heart' : 'delete-outline',
+      buttons: [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t(`station.action.${status}`), style: status === 'returned' ? 'default' : 'destructive', onPress: () => void setStatus(item, status) },
+      ],
+    });
   }
 
   /** What staff can do with an item, depending on where it is in its life. */

@@ -2,11 +2,12 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { Chip, ChipRow, ItemPhoto, RemotePhoto, StationPicker } from '@/components/forms';
 import { Body, Button, ErrorText, Field, Label, Screen, Title, TrustBadge } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
 import { useTheme } from '@/lib/appearance';
+import { showDialog } from '@/lib/dialog';
 import { useReportAbuse } from '@/lib/claims';
 import { shortDate } from '@/lib/format';
 import { font, radius, space, TAP } from '@/lib/theme';
@@ -84,7 +85,7 @@ export default function ClaimScreen() {
   const itemTitle = claim.found.category === 'other' && claim.found.categoryOther ? claim.found.categoryOther : t(`categories.${claim.found.category}`);
 
   const confirm = (title: string, body: string, onOk: () => void) =>
-    Alert.alert(title, body, [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.continue'), onPress: onOk }]);
+    showDialog({ title, message: body, tone: 'warning', buttons: [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.continue'), onPress: onOk }] });
 
   return (
     <Screen>

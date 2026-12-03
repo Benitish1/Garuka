@@ -2,7 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { CategoryGrid, LocationField, PhotoStrip, StationPicker, TripTypePicker, WhenPicker, whenToDate, WizardNav, type WhenValue } from '@/components/forms';
 import { TRANSPORT_ICONS } from '@/components/transport';
 import { Body, Field, Label, Screen, Tile, Title } from '@/components/ui';
@@ -11,6 +11,7 @@ import { PRIVATE_PHOTO_CATEGORIES, type Category, type TripType } from '@/lib/ca
 import { enqueue } from '@/lib/outbox';
 import type { LocalPhoto } from '@/lib/photos';
 import { useTheme } from '@/lib/appearance';
+import { showDialog } from '@/lib/dialog';
 import { space } from '@/lib/theme';
 import type { GeoPoint } from '@/lib/types';
 
@@ -68,7 +69,7 @@ export default function NewFoundReport() {
         handoverStationId: itemLocation === 'handover_point' ? handoverStationId : null,
         privateNote,
       }, photos);
-      Alert.alert(t('report.savedTitle'), t('found.savedBody'));
+      showDialog({ title: t('report.savedTitle'), message: t('found.savedBody'), tone: 'success' });
       router.back();
     } finally {
       setSaving(false);

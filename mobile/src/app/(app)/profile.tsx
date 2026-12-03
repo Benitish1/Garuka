@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { TRANSPORT_ICONS } from '@/components/transport';
 import { Body, Button, ErrorText, Field, Label, Screen, Tile, TrustBadge } from '@/components/ui';
 import { currentLanguage, LANGUAGES } from '@/i18n';
 import { Chip, ChipRow } from '@/components/forms';
 import { errorKey } from '@/lib/api';
+import { showDialog } from '@/lib/dialog';
 import { useAppearance, type ThemePref } from '@/lib/appearance';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/lib/theme';
@@ -34,10 +35,15 @@ export default function Profile() {
   }
 
   function confirmDelete() {
-    Alert.alert(t('profile.deleteConfirmTitle'), t('profile.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('profile.deleteYes'), style: 'destructive', onPress: () => run(deleteAccount) },
-    ]);
+    showDialog({
+      title: t('profile.deleteConfirmTitle'),
+      message: t('profile.deleteConfirm'),
+      icon: 'account-remove-outline',
+      buttons: [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('profile.deleteYes'), style: 'destructive', onPress: () => run(deleteAccount) },
+      ],
+    });
   }
 
   return (

@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useStackOptions } from '@/components/stackOptions';
 import { AppearanceProvider, useIsDark } from '@/lib/appearance';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { DialogHost } from '@/lib/dialog';
 import { NotificationsProvider } from '@/lib/notifications';
 import { OutboxSync } from '@/lib/sync';
 
@@ -63,6 +64,7 @@ export default function RootLayout() {
           <NotificationsProvider>
             <RootStack />
           </NotificationsProvider>
+          <DialogHost />
         </AuthProvider>
       </AppearanceProvider>
     </SafeAreaProvider>

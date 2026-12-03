@@ -2,10 +2,11 @@ import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { CategoryGrid, LocationField, PhotoStrip, TripTypePicker, WhenPicker, whenToDate, WizardNav, type WhenValue } from '@/components/forms';
 import { Body, Field, Label, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { showDialog } from '@/lib/dialog';
 import type { Category, TripType } from '@/lib/catalog';
 import { enqueue } from '@/lib/outbox';
 import type { LocalPhoto } from '@/lib/photos';
@@ -58,7 +59,7 @@ export default function NewLostReport() {
         lostAt: whenToDate(when)!.toISOString(),
         secretDetail: secret,
       }, photos);
-      Alert.alert(t('report.savedTitle'), t('report.savedBody'));
+      showDialog({ title: t('report.savedTitle'), message: t('report.savedBody'), tone: 'success' });
       router.back();
     } finally {
       setSaving(false);
