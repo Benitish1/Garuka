@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Garuka admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <strong class="brand">Garuka admin</strong>
+    <nav id="tabs" aria-label="Sections" hidden></nav>
+    <div class="top-right">
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="rw">Ikinyarwanda</option>
+      </select>
+      <button id="logout" class="link" hidden></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
