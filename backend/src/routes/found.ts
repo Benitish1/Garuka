@@ -123,6 +123,13 @@ foundRouter.post('/', async (req, res) => {
       b.tripType, vehicleId, plate, b.stationId ?? null, b.route, lng, lat, b.foundAt, b.itemLocation,
       b.itemLocation === 'handover_point' ? b.handoverStationId : null, b.privateNote ? encrypt(b.privateNote) : null],
   );
+  // FR-14, Flow C: an item staff log at their own station is in their inventory as "received".
+  if (inserted.rows[0] && req.user!.role === 'staff' && b.itemLocation === 'handover_point' && b.handoverStationId === req.user!.stationId) {
+    await pool.query(
+      `UPDATE found_reports SET inventory_status = 'received', inventory_updated_at = now(), inventory_updated_by = $2 WHERE id = $1`,
+      [inserted.rows[0].id, userId],
+    );
+  }
   const { rows } = await pool.query(`SELECT ${FOUND_COLUMNS} FROM ${FOUND_FROM} WHERE f.finder_id = $1 AND f.client_id = $2`, [userId, b.clientId]);
   // Acceptance criterion 3: matches are ready by the time the finder sees the confirmation.
   if (inserted.rows[0]) await tryMatching('found', rows[0].id);
@@ -201,6 +208,7 @@ foundRouter.patch('/:id', async (req, res) => {
   const cur = (await pool.query('SELECT * FROM found_reports WHERE id = $1 AND finder_id = $2', [req.params.id, req.user!.id])).rows[0];
   if (!cur) throw new HttpError(404, 'not_found');
   if (cur.status === 'returned') throw new HttpError(409, 'report_returned');
+  if (cur.status === 'removed') throw new HttpError(409, 'report_removed');
   const b = parseBody(patchSchema, req.body);
 
   const itemLocation = b.itemLocation ?? cur.item_location;

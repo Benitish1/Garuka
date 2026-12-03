@@ -41,7 +41,7 @@ photosRouter.post('/', upload.fields([{ name: 'photo', maxCount: 1 }, { name: 't
 });
 
 /**
- * Serve a photo if the caller may see it: their own upload or report, staff/admin,
+ * Serve a photo if the caller may see it: their own upload or report, an admin, staff of the station holding the item,
  * or a photo on an open found report whose category is not private (FR-13).
  */
 photosRouter.get('/:key', async (req, res) => {
@@ -58,12 +58,14 @@ photosRouter.get('/:key', async (req, res) => {
                      WHERE c.owner_id = $2 AND c.status IN ('approved', 'returned') AND p.id = ANY(f.photo_ids)) AS claim_owner,
             EXISTS (SELECT 1 FROM claims c JOIN found_reports f ON f.id = c.found_id JOIN lost_reports l ON l.id = c.lost_id
                      WHERE c.status IN ('pending', 'approved') AND p.id = ANY(l.photo_ids)
-                       AND (f.finder_id = $2 OR (f.item_location = 'handover_point' AND f.handover_station_id = $3))) AS claim_verifier
+                       AND (f.finder_id = $2 OR (f.item_location = 'handover_point' AND f.handover_station_id = $3))) AS claim_verifier,
+            EXISTS (SELECT 1 FROM found_reports f WHERE p.id = ANY(f.photo_ids)
+                     AND f.item_location = 'handover_point' AND f.handover_station_id = $3) AS at_my_station
        FROM photos p WHERE p.key = $1 OR p.thumb_key = $1`,
     [key, u.id, u.role === 'staff' ? u.stationId : null],
   );
   const p = rows[0];
-  const staff = u.role === 'staff' || u.role === 'admin';
+  const staff = u.role === 'admin' || p?.at_my_station;
   const publicFound = p?.found_category && !PRIVATE_PHOTO_CATEGORIES.has(p.found_category);
   if (!p || !(p.mine || p.own_lost || staff || publicFound || p.claim_owner || p.claim_verifier)) throw new HttpError(404, 'not_found');
 

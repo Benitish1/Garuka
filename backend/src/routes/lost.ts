@@ -105,6 +105,7 @@ const patchSchema = createSchema
 lostRouter.patch('/:id', async (req, res) => {
   const current = await findOwn(req.params.id, req.user!.id);
   if (current.status === 'returned') throw new HttpError(409, 'report_returned');
+  if (current.status === 'removed') throw new HttpError(409, 'report_removed');
   const b = parseBody(patchSchema, req.body);
   const category = b.category ?? current.category;
   const categoryOther = b.categoryOther !== undefined ? b.categoryOther : current.category_other;

@@ -192,25 +192,3 @@ export async function remindHandovers(): Promise<number> {
 export async function pruneNotifications() {
   await pool.query(`DELETE FROM notifications WHERE created_at < now() - interval '1 day' * ${NOTIFICATION_RETENTION_DAYS}`);
 }
-
-const WORKER_EVERY_MS = 30_000;
-const HOUSEKEEPING_EVERY_MS = 60 * 60_000;
-
-/** Background worker: send waiting notifications, and hourly reminders and clean-up. */
-export function startNotificationWorker() {
-  const log = (what: string) => (e: Error) => console.error(`${what} failed:`, e.message);
-  const deliver = () => void deliverPending().catch(log('Notification delivery'));
-  const housekeeping = () =>
-    void (async () => {
-      await remindHandovers().catch(log('Handover reminders'));
-      await pruneNotifications().catch(log('Notification clean-up'));
-      deliver();
-    })();
-  housekeeping();
-  const a = setInterval(deliver, WORKER_EVERY_MS);
-  const b = setInterval(housekeeping, HOUSEKEEPING_EVERY_MS);
-  return () => {
-    clearInterval(a);
-    clearInterval(b);
-  };
-}
