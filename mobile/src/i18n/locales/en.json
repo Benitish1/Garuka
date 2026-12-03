@@ -426,5 +426,34 @@
     "suspicious": "Suspicious or fake",
     "abusive": "Abusive or rude",
     "thanks": "Thank you. Our team will look at it."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet. We will tell you here when something happens with your reports or claims.",
+    "markAllRead": "Mark all read",
+    "unreadLabel": "Unread",
+    "unreadCount": "{{n}} unread",
+    "channel": "Garuka updates",
+    "pushOff": "Notifications are turned off on this phone. Important updates will come by SMS.",
+    "pushUnavailable": "Push notifications are not available in this version of the app. Important updates will come by SMS.",
+    "openSettings": "Turn on",
+    "types": {
+      "match_new": "A possible match was found for your lost item.",
+      "match_new_many": "{{count}} possible matches were found for your lost item.",
+      "claim_new": "Someone says an item you found is theirs. Check their claim.",
+      "claim_question": "You have a question to answer about your claim.",
+      "claim_answer": "The owner answered your question. Check the answer.",
+      "claim_approved": "Your claim was approved. Arrange the handover.",
+      "claim_wrong": "Your answer was not accepted. Wrong answers left: {{n}}.",
+      "claim_locked": "Your claim was locked after too many wrong answers. Staff will review it.",
+      "claim_rejected": "Your claim was not accepted.",
+      "claim_withdrawn": "The owner withdrew their claim.",
+      "handover_proposed": "A handover point was proposed. Accept it or suggest another.",
+      "handover_accepted": "The handover point was accepted.",
+      "handover_reminder": "The handover is not finished yet. Complete it when you meet.",
+      "item_returned": "The item was handed over. Thank you!",
+      "message": "New message about a claim.",
+      "generic": "You have an update."
+    }
   }
 }

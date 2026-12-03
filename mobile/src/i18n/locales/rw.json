@@ -426,5 +426,34 @@
     "suspicious": "Biteye amakenga cyangwa ni ibinyoma",
     "abusive": "Ibitutsi cyangwa agasuzuguro",
     "thanks": "Murakoze. Itsinda ryacu rizabireba."
+  },
+  "notifications": {
+    "title": "Imenyesha",
+    "empty": "Nta menyesha rirahari. Tuzakumenyesha hano iyo hari igikorwa ku maraporo cyangwa ku bisabwa byawe.",
+    "markAllRead": "Byose narabisomye",
+    "unreadLabel": "Bitarasomwa",
+    "unreadCount": "{{n}} bitarasomwa",
+    "channel": "Amakuru ya Garuka",
+    "pushOff": "Imenyesha ryafunzwe kuri iyi telefoni. Amakuru y'ingenzi azakugeraho kuri SMS.",
+    "pushUnavailable": "Imenyesha ntiriboneka muri iyi verisiyo ya porogaramu. Amakuru y'ingenzi azakugeraho kuri SMS.",
+    "openSettings": "Rifungure",
+    "types": {
+      "match_new": "Hari ikintu cyabonetse gishobora kuba icyo wataye.",
+      "match_new_many": "Hari ibintu {{count}} byabonetse bishobora kuba icyo wataye.",
+      "claim_new": "Hari umuntu uvuga ko ikintu wabonye ari icye. Reba icyo asaba.",
+      "claim_question": "Ufite ikibazo ugomba gusubiza ku kintu wasabye.",
+      "claim_answer": "Nyiracyo yasubije ikibazo cyawe. Genzura igisubizo.",
+      "claim_approved": "Igisabwa cyawe cyemejwe. Tegura uko gisubizwa.",
+      "claim_wrong": "Igisubizo cyawe nticyemewe. Ibisubizo bitari byo bisigaye: {{n}}.",
+      "claim_locked": "Igisabwa cyawe cyahagaritswe kubera ibisubizo byinshi bitari byo. Abakozi bazagisuzuma.",
+      "claim_rejected": "Igisabwa cyawe ntikyemewe.",
+      "claim_withdrawn": "Nyiracyo yakuyeho igisabwa cye.",
+      "handover_proposed": "Hasabwe aho ikintu gisubirizwa. Byemeze cyangwa usabe ahandi.",
+      "handover_accepted": "Aho ikintu gisubirizwa hemejwe.",
+      "handover_reminder": "Gusubiza ikintu ntibirarangira. Mubirangize nimuhura.",
+      "item_returned": "Ikintu cyasubijwe nyiracyo. Murakoze!",
+      "message": "Ubutumwa bushya ku gisabwa.",
+      "generic": "Ufite amakuru mashya."
+    }
   }
 }
