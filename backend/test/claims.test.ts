@@ -56,6 +56,9 @@ describe('claims (FR-21)', () => {
     expect(v.body.claim.role).toBe('verifier');
     expect(v.body.claim.lost.secretDetail).toBe('Lock screen shows a red car');
     expect(v.body.claim.needsAction).toBe('ask_question');
+    // FR-37: the owner sees the finder's returns count as a badge; the finder does not get one for the owner.
+    expect(claim.finderTrust).toBe(0);
+    expect(v.body.claim.finderTrust).toBeNull();
   });
 
   it('strangers cannot see a claim', async () => {

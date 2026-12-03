@@ -140,9 +140,15 @@ async function claimView(c: any, role: Role, user: AuthUser) {
   const otherShares = role === 'owner' ? c.finder_shares_phone : c.owner_shares_phone;
   const otherPhone = phoneSharing && iShare && otherShares ? await phoneOf(role === 'owner' ? c.finder_id : c.owner_id) : null;
 
+  // FR-37: the owner sees how many items this finder has returned (a badge), never who they are.
+  const finderTrust = role === 'owner' && c.item_location === 'with_finder' && c.finder_id
+    ? (await pool.query('SELECT trust_score FROM users WHERE id = $1', [c.finder_id])).rows[0]?.trust_score ?? 0
+    : null;
+
   return {
     id: c.id,
     role,
+    finderTrust,
     status: c.status,
     attempts: c.attempts,
     attemptsLeft: Math.max(0, MAX_CLAIM_ATTEMPTS - c.attempts),
