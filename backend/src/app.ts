@@ -10,6 +10,7 @@ import { foundRouter } from './routes/found.js';
 import { lostRouter } from './routes/lost.js';
 import { matchesRouter } from './routes/matches.js';
 import { meRouter } from './routes/me.js';
+import { notificationsRouter } from './routes/notifications.js';
 import { photosRouter } from './routes/photos.js';
 import { stationsRouter } from './routes/stations.js';
 
@@ -30,6 +31,7 @@ export function createApp() {
   app.use('/matches', matchesRouter);
   app.use('/claims', claimsRouter);
   app.use('/flags', flagsRouter);
+  app.use('/notifications', notificationsRouter);
 
   app.use((_req, _res, next) => next(new HttpError(404, 'not_found')));
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
