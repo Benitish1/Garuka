@@ -181,6 +181,14 @@ What runs: PostgreSQL/PostGIS, the API, SeaweedFS (private S3-compatible photo s
   never as HTML.
 - **SMS gateway failures** now show "We could not send the SMS" instead of a generic error, and the person can ask
   again at once.
+- **Create account / Log in:** separate screens, both confirmed with an SMS code (no password, as FR-1 says).
+  Sign-up asks for a name. Logging in with a number that has no account offers to create one with the same code.
+  The admin page only logs in existing accounts. The code is shown on screen only on a test server without real
+  SMS (marked "TEST MODE ONLY"); a production server never sends it to the app.
+- **Styled pop-ups:** the app uses its own themed dialogs instead of the plain system boxes; the admin dashboard has
+  styled dialogs and drop-downs and a System / Light / Dark switch.
+- **Reports waiting to send:** sending gives up after a time limit instead of hanging, the reason is shown, and
+  **Send now** on Home tries again at once. A report whose photo was removed from the phone can be sent without it.
 - **Line endings:** shell scripts are forced to LF (`.gitattributes`), since a Windows CRLF breaks them on Linux.
 
 ## Stage 6 decisions

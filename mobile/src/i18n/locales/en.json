@@ -12,13 +12,18 @@
   },
   "welcome": {
     "chooseLanguage": "Choose your language",
-    "start": "Get started"
+    "signup": "Create account",
+    "login": "Log in"
   },
   "phone": {
     "title": "Your phone number",
-    "hint": "We will send you a code by SMS. No password needed.",
+    "hint": "We will send a code by SMS to confirm this number is yours. No password needed.",
     "placeholder": "07X XXX XXXX",
-    "send": "Send code"
+    "send": "Send code",
+    "signupTitle": "Create your account",
+    "loginTitle": "Welcome back",
+    "noAccount": "New here? Create an account",
+    "haveAccount": "Already have an account? Log in"
   },
   "otp": {
     "title": "Enter the code",
@@ -27,7 +32,12 @@
     "resend": "Send a new code",
     "resendIn": "New code in {{seconds}}s",
     "changeNumber": "Change number",
-    "devCode": "Development code: {{code}}"
+    "devCode": "Code: {{code}} (on a real server it only goes by SMS)",
+    "devOnly": "TEST MODE ONLY",
+    "noAccountTitle": "No account with this number yet",
+    "noAccountBody": "Enter your name to create one. Your code is still valid.",
+    "existedTitle": "You already have an account",
+    "existedBody": "This number already had a Garuka account, so we logged you in to it."
   },
   "role": {
     "title": "How will you use Garuka?",
@@ -59,7 +69,17 @@
     "found": "I found something",
     "myReports": "My reports",
     "noReports": "You have no reports yet.",
-    "offline": "Offline: showing saved copy."
+    "offline": "Offline: showing saved copy.",
+    "waitingCount_one": "1 report waiting to send",
+    "waitingCount_other": "{{count}} reports waiting to send",
+    "sendNow": "Send now",
+    "waitReason": {
+      "offline": "Your phone is offline. It will send by itself when you are back online.",
+      "network": "The app could not reach the Garuka server. Check that you are online, then tap Send now.",
+      "timeout": "The connection is too slow or dropped while sending. Tap Send now to try again.",
+      "server_error": "The Garuka server had a problem. It will try again by itself.",
+      "generic": "It has not been sent yet. Tap Send now to try again."
+    }
   },
   "profile": {
     "title": "Profile & settings",
@@ -147,7 +167,10 @@
     "no_station": "Your account is not linked to a station.",
     "staff_only": "Only station staff can do this.",
     "report_removed": "This report was removed.",
-    "sms_failed": "We could not send the SMS. Please try again in a moment."
+    "sms_failed": "We could not send the SMS. Please try again in a moment.",
+    "timeout": "The server took too long to answer. Check your connection and try again.",
+    "photo_missing": "A photo of this report is no longer on your phone. You can send the report without it, or delete it and report again.",
+    "no_account": "There is no account with this number yet."
   },
   "categories": {
     "phone": "Phone",
@@ -292,7 +315,8 @@
     "reopen": "Open again",
     "when": "When",
     "tapToShow": "Tap to show",
-    "removedBody": "This report was removed by Garuka for breaking the rules. It is no longer shown to anyone."
+    "removedBody": "This report was removed by Garuka for breaking the rules. It is no longer shown to anyone.",
+    "sendWithoutPhotos": "Send without photos"
   },
   "match": {
     "screenTitle": "Possible matches",

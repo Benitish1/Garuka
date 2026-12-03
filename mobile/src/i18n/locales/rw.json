@@ -12,13 +12,18 @@
   },
   "welcome": {
     "chooseLanguage": "Hitamo ururimi",
-    "start": "Tangira"
+    "signup": "Fungura konti",
+    "login": "Injira"
   },
   "phone": {
     "title": "Nimero ya telefoni yawe",
-    "hint": "Turakoherereza kode kuri SMS. Nta jambo ry'ibanga rikenewe.",
+    "hint": "Tuzakoherereza kode kuri SMS kugira ngo twemeze ko iyi nimero ari iyawe. Nta jambo ry'ibanga rikenewe.",
     "placeholder": "07X XXX XXXX",
-    "send": "Ohereza kode"
+    "send": "Ohereza kode",
+    "signupTitle": "Fungura konti yawe",
+    "loginTitle": "Murakaza neza",
+    "noAccount": "Uri mushya? Fungura konti",
+    "haveAccount": "Usanzwe ufite konti? Injira"
   },
   "otp": {
     "title": "Andika kode",
@@ -27,7 +32,12 @@
     "resend": "Ohereza indi kode",
     "resendIn": "Indi kode mu masegonda {{seconds}}",
     "changeNumber": "Hindura nimero",
-    "devCode": "Kode yo kugerageza: {{code}}"
+    "devCode": "Kode: {{code}} (kuri seriveri nyayo yoherezwa kuri SMS gusa)",
+    "devOnly": "IGERAGEZA GUSA",
+    "noAccountTitle": "Nta konti iriho kuri iyi nimero",
+    "noAccountBody": "Andika izina ryawe uyifungure. Kode yawe iracyakora.",
+    "existedTitle": "Usanzwe ufite konti",
+    "existedBody": "Iyi nimero yari isanzwe ifite konti ya Garuka, none twakwinjije muri yo."
   },
   "role": {
     "title": "Uzakoresha Garuka ute?",
@@ -59,7 +69,17 @@
     "found": "Hari icyo nabonye",
     "myReports": "Raporo zanjye",
     "noReports": "Nta raporo urakora.",
-    "offline": "Nta interineti: urabona ibyabitswe."
+    "offline": "Nta interineti: urabona ibyabitswe.",
+    "waitingCount_one": "Raporo 1 itegereje koherezwa",
+    "waitingCount_other": "Raporo {{count}} zitegereje koherezwa",
+    "sendNow": "Ohereza ubu",
+    "waitReason": {
+      "offline": "Telefoni yawe nta interineti ifite. Izoherezwa ubwayo nugaruka kuri interineti.",
+      "network": "Porogaramu ntiyashoboye kugera kuri seriveri ya Garuka. Reba ko ufite interineti, hanyuma ukande Ohereza ubu.",
+      "timeout": "Interineti iratinda cyangwa yacitse mu kohereza. Kanda Ohereza ubu wongere ugerageze.",
+      "server_error": "Seriveri ya Garuka yagize ikibazo. Izongera igerageze ubwayo.",
+      "generic": "Ntiraroherezwa. Kanda Ohereza ubu wongere ugerageze."
+    }
   },
   "profile": {
     "title": "Umwirondoro n'igenamiterere",
@@ -147,7 +167,10 @@
     "no_station": "Konti yawe ntihuzwa na sitasiyo.",
     "staff_only": "Abakozi ba sitasiyo gusa ni bo babikora.",
     "report_removed": "Iyi raporo yakuweho.",
-    "sms_failed": "Ntitwashoboye kohereza SMS. Ongera ugerageze mu kanya."
+    "sms_failed": "Ntitwashoboye kohereza SMS. Ongera ugerageze mu kanya.",
+    "timeout": "Seriveri yatinze gusubiza. Reba interineti yawe wongere ugerageze.",
+    "photo_missing": "Ifoto y'iyi raporo ntikiri kuri telefoni yawe. Ushobora kohereza raporo nta foto, cyangwa ukayisiba ukongera ukayitanga.",
+    "no_account": "Nta konti iriho kuri iyi nimero."
   },
   "categories": {
     "phone": "Telefoni",
@@ -292,7 +315,8 @@
     "reopen": "Yongere ufungure",
     "when": "Ryari",
     "tapToShow": "Kanda urebe",
-    "removedBody": "Iyi raporo yakuweho na Garuka kubera kutubahiriza amategeko. Ntikigaragara ku muntu n'umwe."
+    "removedBody": "Iyi raporo yakuweho na Garuka kubera kutubahiriza amategeko. Ntikigaragara ku muntu n'umwe.",
+    "sendWithoutPhotos": "Ohereza nta mafoto"
   },
   "match": {
     "screenTitle": "Ibishobora guhura",
