@@ -1,11 +1,25 @@
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db.js';
+import { setPushProvider, type PushTicket } from '../src/lib/push.js';
 import { setSmsProvider } from '../src/lib/sms.js';
 
 export const app = createApp();
 export const sent: { to: string; message: string }[] = [];
 setSmsProvider({ async send(to, message) { sent.push({ to, message }); } });
+
+/** Push messages "sent" in tests. Tokens listed in deadTokens answer DeviceNotRegistered, like an uninstalled app. */
+export const pushed: { to: string; body: string; data: any }[] = [];
+export const deadTokens = new Set<string>();
+setPushProvider({
+  async send(messages) {
+    return messages.map((m): PushTicket => {
+      if (deadTokens.has(m.to)) return { ok: false, error: 'DeviceNotRegistered' };
+      pushed.push({ to: m.to, body: m.body, data: m.data });
+      return { ok: true };
+    });
+  },
+});
 
 let counter = 0;
 /** A fresh phone number per test so OTP rate limits do not interfere. */
