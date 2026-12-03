@@ -1,12 +1,13 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link, router, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReportCard } from '@/components/ReportCard';
 import { Body, Tile, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useClaims } from '@/lib/claims';
+import { useNotifications } from '@/lib/notifications';
 import { shortDate } from '@/lib/format';
 import { removeFromOutbox, retryItem } from '@/lib/outbox';
 import { useMyReports } from '@/lib/reports';
@@ -19,6 +20,7 @@ export default function Home() {
   const c = useTheme();
   const { pending, reports, loading, offline, refresh } = useMyReports();
   const { claims, actionCount } = useClaims();
+  const { unread } = useNotifications();
 
   function onFailed(clientId: string, error: string | null) {
     Alert.alert(t('status.failed'), t(`errors.${error}`, { defaultValue: t('errors.generic') }), [
@@ -33,11 +35,28 @@ export default function Home() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Link href="/profile" asChild>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('profile.title')} hitSlop={12} style={{ minWidth: TAP, alignItems: 'flex-end' }}>
-                <MaterialCommunityIcons name="account-circle" size={34} color={c.text} />
-              </Pressable>
-            </Link>
+            <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+              <Link href="/notifications" asChild>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={unread ? `${t('notifications.title')}: ${t('notifications.unreadCount', { n: unread })}` : t('notifications.title')}
+                  hitSlop={8}
+                  style={{ minWidth: TAP, minHeight: TAP, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <MaterialCommunityIcons name={unread ? 'bell-ring' : 'bell-outline'} size={30} color={c.text} />
+                  {unread ? (
+                    <View style={{ position: 'absolute', top: 2, right: 2, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 4, backgroundColor: c.lost, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ color: c.onLost, fontSize: 12, fontWeight: '800' }}>{unread > 99 ? '99+' : unread}</Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              </Link>
+              <Link href="/profile" asChild>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('profile.title')} hitSlop={8} style={{ minWidth: TAP, minHeight: TAP, alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <MaterialCommunityIcons name="account-circle" size={34} color={c.text} />
+                </Pressable>
+              </Link>
+            </View>
           ),
         }}
       />
