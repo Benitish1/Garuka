@@ -16,6 +16,8 @@ const schema = z.object({
   AT_API_KEY: z.string().optional(),
   AT_SENDER_ID: z.string().optional(),
   UPLOAD_DIR: z.string().default('uploads'),
+  PUSH_PROVIDER: z.enum(['console', 'expo']).default('console'),
+  EXPO_ACCESS_TOKEN: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -28,6 +30,10 @@ export const config = parsed.data;
 
 if (config.NODE_ENV === 'production' && config.SMS_PROVIDER === 'console') {
   console.error('SMS_PROVIDER=console is not allowed in production');
+  process.exit(1);
+}
+if (config.NODE_ENV === 'production' && config.PUSH_PROVIDER === 'console') {
+  console.error('PUSH_PROVIDER=console is not allowed in production');
   process.exit(1);
 }
 
@@ -49,3 +55,13 @@ export const MAX_CLAIM_ATTEMPTS = 3;
 /** FR-38: claims one user can open per day. */
 export const CLAIMS_PER_DAY = 5;
 export const MESSAGES_PER_MINUTE = 20;
+
+/** FR-31: at most one "new messages" SMS per claim per hour, never the message text. */
+export const CHAT_SMS_EVERY_MINUTES = 60;
+/** FR-30: handover reminders, once a day while a handover is open, at most this many times. */
+export const HANDOVER_REMINDER_HOURS = 24;
+export const MAX_HANDOVER_REMINDERS = 3;
+/** FR-17 / SRS 7.5: only the top matches of a lost report are announced. */
+export const MATCHES_TO_NOTIFY = 5;
+/** NFR-12: notifications are kept this long, then deleted. */
+export const NOTIFICATION_RETENTION_DAYS = 90;
