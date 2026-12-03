@@ -5,6 +5,27 @@ import { app, login, newPhone, pool, request, sent } from './helpers.js';
 afterAll(() => pool.end());
 
 describe('OTP login (FR-1)', () => {
+  it('separate log in and create account: log in needs an account, sign up saves the name', async () => {
+    const phone = newPhone();
+    const r1 = await request(app).post('/auth/otp/request').send({ phone });
+    // Log in with a new number: refused, but the code stays valid...
+    const login = await request(app).post('/auth/otp/verify').send({ phone, code: r1.body.devCode, mode: 'login' });
+    expect(login.status).toBe(404);
+    expect(login.body.error).toBe('no_account');
+    // ...so the same code creates the account, with the name.
+    const signup = await request(app).post('/auth/otp/verify').send({ phone, code: r1.body.devCode, mode: 'signup', name: 'Aline' });
+    expect(signup.status).toBe(200);
+    expect(signup.body).toMatchObject({ isNew: true, existed: false, user: { name: 'Aline' } });
+    // A wrong code never reveals whether the number has an account.
+    await pool.query("UPDATE otp_codes SET created_at = created_at - interval '2 minutes'");
+    const r2 = await request(app).post('/auth/otp/request').send({ phone });
+    const wrong = await request(app).post('/auth/otp/verify').send({ phone, code: r2.body.devCode === '000000' ? '111111' : '000000', mode: 'login' });
+    expect(wrong.body.error).toBe('otp_incorrect');
+    // "Create account" with a number that already has one just logs in.
+    const again = await request(app).post('/auth/otp/verify').send({ phone, code: r2.body.devCode, mode: 'signup', name: 'Other' });
+    expect(again.body).toMatchObject({ isNew: false, existed: true, user: { name: 'Aline' } });
+  });
+
   it('when the SMS gateway fails, says so and lets the person try again at once', async () => {
     const phone = newPhone();
     setSmsProvider({ async send() { throw new Error('gateway down'); } });

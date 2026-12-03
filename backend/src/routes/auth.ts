@@ -63,7 +63,14 @@ authRouter.post('/otp/request', ipLimiter, async (req, res) => {
   });
 });
 
-const verifySchema = z.object({ phone: z.string().min(6).max(20), code: z.string().regex(/^\d{6}$/), language: z.string().max(10).optional() });
+const verifySchema = z.object({
+  phone: z.string().min(6).max(20),
+  code: z.string().regex(/^\d{6}$/),
+  language: z.string().max(10).optional(),
+  // "login" refuses to create an account; "signup" (or nothing, for older app versions) creates one if needed.
+  mode: z.enum(['signup', 'login']).optional(),
+  name: z.string().trim().min(1).max(80).optional(),
+});
 
 authRouter.post('/otp/verify', ipLimiter, async (req, res) => {
   const body = parseBody(verifySchema, req.body);
@@ -83,11 +90,15 @@ authRouter.post('/otp/verify', ipLimiter, async (req, res) => {
     await pool.query('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1', [otp.id]);
     throw new HttpError(400, 'otp_incorrect', undefined, { attemptsLeft: OTP_MAX_ATTEMPTS - otp.attempts - 1 });
   }
+  const existing = await pool.query('SELECT id, suspended_at FROM users WHERE phone_hash = $1', [phoneHash]);
+  // Logging in with a number that has no account. The code was right, so the person owns the number and may
+  // learn this. The code is kept (not consumed) so the app can create the account with it straight away.
+  if (!existing.rows[0] && body.mode === 'login') throw new HttpError(404, 'no_account');
+
   // Consume atomically so the same code cannot be used twice in parallel.
   const consumed = await pool.query('UPDATE otp_codes SET consumed_at = now() WHERE id = $1 AND consumed_at IS NULL', [otp.id]);
   if (consumed.rowCount !== 1) throw new HttpError(400, 'otp_expired');
 
-  const existing = await pool.query('SELECT id, suspended_at FROM users WHERE phone_hash = $1', [phoneHash]);
   let userId: string;
   let isNew = false;
   if (existing.rows[0]) {
@@ -95,9 +106,9 @@ authRouter.post('/otp/verify', ipLimiter, async (req, res) => {
     userId = existing.rows[0].id;
   } else {
     const created = await pool.query(
-      `INSERT INTO users (phone_hash, phone_enc, language) VALUES ($1, $2, $3)
+      `INSERT INTO users (phone_hash, phone_enc, language, name) VALUES ($1, $2, $3, $4)
        ON CONFLICT (phone_hash) DO UPDATE SET updated_at = now() RETURNING id, (xmax = 0) AS inserted`,
-      [phoneHash, encrypt(phone), body.language ?? 'en'],
+      [phoneHash, encrypt(phone), body.language ?? 'en', body.name ?? null],
     );
     userId = created.rows[0].id;
     isNew = created.rows[0].inserted;
@@ -105,7 +116,8 @@ authRouter.post('/otp/verify', ipLimiter, async (req, res) => {
   }
 
   const tokens = await issueTokens(userId);
-  res.json({ ...tokens, isNew, user: await getOwnProfile(userId) });
+  // existed: someone chose "Create account" but already had one; they are simply logged in.
+  res.json({ ...tokens, isNew, existed: !isNew && body.mode === 'signup', user: await getOwnProfile(userId) });
 });
 
 const refreshSchema = z.object({ refreshToken: z.string().min(20).max(200) });

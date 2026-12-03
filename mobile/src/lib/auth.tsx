@@ -13,11 +13,14 @@ interface AuthState {
   languageChosen: boolean;
   chooseLanguage(code: LanguageCode): Promise<void>;
   requestOtp(phone: string): Promise<{ resendIn: number; devCode?: string }>;
-  verifyOtp(phone: string, code: string): Promise<void>;
+  /** mode "login" fails with no_account for an unknown number; "signup" creates the account (with the name). */
+  verifyOtp(phone: string, code: string, opts?: { mode?: AuthMode; name?: string }): Promise<{ existed: boolean }>;
   updateUser(path: string, method: 'PATCH' | 'PUT', body: unknown): Promise<User>;
   logout(): Promise<void>;
   deleteAccount(): Promise<void>;
 }
+
+export type AuthMode = 'signup' | 'login';
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -61,14 +64,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (user) setUser(await api<{ user: User }>('/me', { method: 'PATCH', body: { language: code } }).then((r) => r.user));
       },
       requestOtp: (phone) => api('/auth/otp/request', { method: 'POST', auth: false, body: { phone } }),
-      async verifyOtp(phone, code) {
-        const res = await api<TokenPair & { user: User }>('/auth/otp/verify', {
+      async verifyOtp(phone, code, opts = {}) {
+        const res = await api<TokenPair & { user: User; existed?: boolean }>('/auth/otp/verify', {
           method: 'POST',
           auth: false,
-          body: { phone, code, language: currentLanguage() },
+          body: { phone, code, language: currentLanguage(), mode: opts.mode, name: opts.name?.trim() || undefined },
         });
         await tokenStore.save(res);
         setUser(res.user);
+        return { existed: !!res.existed };
       },
       async updateUser(path, method, body) {
         const { user } = await api<{ user: User }>(path, { method, body });

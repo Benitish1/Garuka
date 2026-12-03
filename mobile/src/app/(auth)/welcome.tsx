@@ -15,6 +15,11 @@ export default function Welcome() {
   const c = useTheme();
   const selected = currentLanguage();
 
+  async function go(mode: 'signup' | 'login') {
+    await chooseLanguage(currentLanguage());
+    router.push({ pathname: '/phone', params: { mode } });
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg, padding: space.lg, gap: space.md }}>
       <View style={{ alignItems: 'center', gap: space.sm, marginTop: space.xl, marginBottom: space.lg }}>
@@ -27,14 +32,8 @@ export default function Welcome() {
         <Tile key={l.code} icon="translate" title={l.label} selected={selected === l.code} onPress={() => i18n.changeLanguage(l.code)} />
       ))}
       <View style={{ flex: 1 }} />
-      <Button
-        title={t('welcome.start')}
-        icon="chevron-right"
-        onPress={async () => {
-          await chooseLanguage(currentLanguage());
-          router.push('/phone');
-        }}
-      />
+      <Button title={t('welcome.signup')} icon="account-plus" onPress={() => go('signup')} />
+      <Button variant="outline" title={t('welcome.login')} icon="login" onPress={() => go('login')} />
     </SafeAreaView>
   );
 }
