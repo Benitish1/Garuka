@@ -41,6 +41,6 @@
   },
   "private": true,
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.13"
   }
 }

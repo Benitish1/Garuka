@@ -24,7 +24,7 @@ docker-compose.yml   Local PostGIS on port 5433
 
 ## Requirements
 
-Node.js 20.11+, Docker Desktop, and the **Expo Go** app on an Android phone (or an emulator).
+Node.js 22.13+ (Expo SDK 58 needs it), Docker Desktop, and the **Expo Go** app on an Android phone (or an emulator).
 
 > **Folder name note:** npm's Windows shims break when the path contains `&` (as in `Lost&Found`),
 > so `npx ...` fails here. The npm scripts below call the tools through `node` and work fine.
