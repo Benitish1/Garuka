@@ -29,6 +29,30 @@ function el(tag, attrs = {}, ...children) {
   return e;
 }
 
+/** A small inline SVG icon (built with DOM calls, no HTML strings). */
+const ICONS = {
+  alert: 'M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
+  edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
+  system: 'M3 4h18v12H3zM8 20h8M12 16v4',
+  light: 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6L7 7m10 10l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z',
+  dark: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
+};
+function icon(name, cls) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return cls ? el('span', { class: cls }, svg) : svg;
+}
+
 function toast(msg) {
   const box = $('#toast');
   box.textContent = msg;
@@ -105,10 +129,11 @@ function renderLogin(message) {
   const msg = el('p', { class: 'muted', role: 'alert' }, message || '');
   const phoneInput = el('input', { type: 'tel', autocomplete: 'tel', required: true, placeholder: '07X XXX XXXX' });
   const codeInput = el('input', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, required: true });
-  const codeStep = el('div', { hidden: true, class: 'login' },
+  const devBox = el('div', { class: 'dev-code', hidden: true });
+  const codeStep = el('div', { hidden: true, class: 'login-step' },
     el('label', {}, t('login.code'), codeInput),
     el('button', { class: 'primary', onclick: verify }, t('login.signIn')));
-  const phoneStep = el('div', { class: 'login' },
+  const phoneStep = el('div', { class: 'login-step' },
     el('label', {}, t('login.phone'), phoneInput),
     el('button', { class: 'primary', onclick: request }, t('login.sendCode')));
 
@@ -118,13 +143,17 @@ function renderLogin(message) {
       const r = await api('/auth/otp/request', { method: 'POST', body: { phone } });
       phoneStep.hidden = true;
       codeStep.hidden = false;
-      msg.textContent = r.devCode ? t('login.devCode', { code: r.devCode }) : t('login.codeSent');
+      msg.textContent = r.devCode ? '' : t('login.codeSent');
+      // Only on a test server without real SMS; a real server never sends the code to the page.
+      devBox.hidden = !r.devCode;
+      if (r.devCode) devBox.replaceChildren(el('div', {}, el('strong', {}, t('login.devOnly')), t('login.devCode', { code: r.devCode })));
       codeInput.focus();
     } catch (e) { msg.textContent = errText(e); }
   }
   async function verify() {
     try {
-      const r = await api('/auth/otp/verify', { method: 'POST', body: { phone, code: codeInput.value.trim() } });
+      // mode "login": the admin page never creates new accounts.
+      const r = await api('/auth/otp/verify', { method: 'POST', body: { phone, code: codeInput.value.trim(), mode: 'login' } });
       if (r.user.role !== 'admin') {
         accessToken = r.accessToken;
         sessionStorage.setItem(REFRESH, r.refreshToken);
@@ -136,9 +165,9 @@ function renderLogin(message) {
       sessionStorage.setItem(REFRESH, r.refreshToken);
       me = r.user;
       start();
-    } catch (e) { msg.textContent = errText(e); }
+    } catch (e) { msg.textContent = e.code === 'no_account' ? t('login.notAdmin') : errText(e); }
   }
-  main.replaceChildren(el('div', { class: 'login' }, el('h1', {}, t('login.title')), el('p', { class: 'muted' }, t('login.hint')), msg), phoneStep, codeStep);
+  main.replaceChildren(el('div', { class: 'login' }, el('h1', {}, t('login.title')), el('p', { class: 'muted', style: 'margin:0' }, t('login.hint')), msg, devBox, phoneStep, codeStep));
   phoneInput.focus();
 }
 
@@ -187,9 +216,9 @@ function ask(title, fields, confirmLabel, danger) {
         ? el('label', { style: 'display:flex;gap:8px;align-items:center' }, input, f.label)
         : el('label', {}, f.label, input);
     });
-    const dlg = el('dialog', {},
+    const dlg = el('dialog', { class: danger ? 'danger' : null },
       el('form', { method: 'dialog' },
-        el('h2', { style: 'margin:0' }, title),
+        el('div', { class: 'dialog-head' }, icon(danger ? 'alert' : 'edit', 'dialog-icon'), el('h2', { style: 'margin:0' }, title)),
         inputs,
         el('div', { class: 'actions' },
           el('button', { class: 'secondary', value: 'cancel', formnovalidate: true }, t('cancel')),
@@ -521,10 +550,29 @@ $('#lang').addEventListener('change', (e) => {
   lang = e.target.value;
   localStorage.setItem('garuka.admin.lang', lang);
   document.documentElement.lang = lang;
+  renderThemeSwitch();
   if (me) go(current === 'report' || current === 'user' ? 'dashboard' : current); else renderLogin();
 });
 $('#logout').addEventListener('click', signOut);
 document.documentElement.lang = lang;
+
+// Light / dark switch. theme.js already applied the saved choice before the page drew.
+function renderThemeSwitch() {
+  const pref = localStorage.getItem('garuka.admin.theme') || 'system';
+  $('#theme').setAttribute('aria-label', t('theme.label'));
+  $('#theme').replaceChildren(...['system', 'light', 'dark'].map((m) =>
+    el('button', {
+      type: 'button',
+      'aria-pressed': String(pref === m),
+      title: t(`theme.${m}`),
+      onclick: () => {
+        localStorage.setItem('garuka.admin.theme', m);
+        applyTheme(m); // from theme.js
+        renderThemeSwitch();
+      },
+    }, icon(m), el('span', {}, t(`theme.${m}`)))));
+}
+renderThemeSwitch();
 
 (async () => {
   try {

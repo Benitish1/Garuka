@@ -4,11 +4,12 @@
 
 const I18N = {
   en: {
+    theme: { label: 'Colour theme', system: 'System', light: 'Light', dark: 'Dark' },
     loading: 'Loading…', cancel: 'Cancel', save: 'Save', saved: 'Saved', none: 'Nothing here.', all: 'All', logout: 'Log out',
     login: {
       title: 'Admin sign-in', hint: 'Sign in with your admin phone number. We will send you a code by SMS.',
       phone: 'Phone number', sendCode: 'Send code', code: '6-digit code', signIn: 'Sign in',
-      devCode: 'Development code: {code}', codeSent: 'Code sent. Check your SMS.',
+      devOnly: 'TEST MODE ONLY', devCode: 'Code: {code} (on a real server it only goes by SMS)', codeSent: 'Code sent. Check your SMS.',
       notAdmin: 'This number is not an admin account.',
     },
     tabs: { dashboard: 'Dashboard', flags: 'Reports to review', reports: 'Lost & found', users: 'Users', stations: 'Handover points', audit: 'Audit log' },
@@ -79,11 +80,12 @@ const I18N = {
   },
 
   rw: {
+    theme: { label: 'Amabara', system: 'Nk’igikoresho', light: 'Urumuri', dark: 'Umwijima' },
     loading: 'Biragenda…', cancel: 'Reka', save: 'Bika', saved: 'Byabitswe', none: 'Nta kirimo.', all: 'Byose', logout: 'Sohoka',
     login: {
       title: 'Kwinjira k’umuyobozi', hint: 'Injira ukoresheje nimero ya telefoni y’umuyobozi. Turakoherereza kode kuri SMS.',
       phone: 'Nimero ya telefoni', sendCode: 'Ohereza kode', code: 'Kode y’imibare 6', signIn: 'Injira',
-      devCode: 'Kode yo kugerageza: {code}', codeSent: 'Kode yoherejwe. Reba SMS yawe.',
+      devOnly: 'IGERAGEZA GUSA', devCode: 'Kode: {code} (kuri seriveri nyayo yoherezwa kuri SMS gusa)', codeSent: 'Kode yoherejwe. Reba SMS yawe.',
       notAdmin: 'Iyi nimero si iy’umuyobozi.',
     },
     tabs: { dashboard: 'Incamake', flags: 'Ibyo gusuzuma', reports: 'Ibyatakaye n’ibyabonetse', users: 'Abakoresha', stations: 'Aho ibintu bisubirizwa', audit: 'Amateka y’ibikorwa' },
