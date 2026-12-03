@@ -8,8 +8,8 @@ Built from `SRS Transport Lost & Found Mobile App.pdf` in the stages from SRS se
 | 2 | Lost and found reports with offline support (FR-6 to FR-13) | Done |
 | 3 | Matching engine, browse found items, light/dark mode (FR-16 to FR-20) | Done |
 | 4 | Claims, verification, handover, chat, abuse reports (FR-21 to FR-28, FR-35) | Done |
-| 5 | Notifications (push + SMS) | Next |
-| 6 | Admin tools | |
+| 5 | Notifications: push, SMS fallback, notifications screen (FR-17, FR-30, FR-31) | Done |
+| 6 | Admin tools | Next |
 
 ```
 backend/   Node.js + Express + TypeScript REST API, PostgreSQL/PostGIS
@@ -56,7 +56,7 @@ and shown on the code screen. For real SMS set `SMS_PROVIDER=africastalking` and
 
 ```powershell
 cd backend
-npm test          # 60 integration tests against the garuka_test database
+npm test          # 73 integration tests against the garuka_test database
 npm run typecheck
 cd ../mobile
 npm run typecheck
@@ -92,6 +92,54 @@ Manual check of stage 4 (claims), with an owner phone A and a finder phone B:
 5. A sees a **6-digit handover code**. One side proposes a handover point, the other accepts. Try **Chat** and **Share my phone number** on both sides.
 6. B enters A's code → **Confirm handover** (or A taps **I received my item**). Both reports now show **Returned**.
 
+Manual check of stage 5 (notifications). In development `PUSH_PROVIDER=console` and `SMS_PROVIDER=console`:
+nothing is really sent, each notification is printed in the API terminal as `[PUSH to …]` or `[SMS to …]`.
+1. Repeat steps 1 to 6 of stage 4. At each step, watch the API terminal: the other person gets a notification
+   (a possible match, a new claim, a question, an answer, approval, a handover point, a message, the item returned).
+   In Expo Go there is no push, so each one is printed as an SMS: this is the SMS fallback (FR-31).
+2. Tap the **bell** on Home: the red badge counts unread notifications. Tap one: it opens the claim, chat or matches.
+   **Mark all read** clears the badge. The screen also says that updates come by SMS because push is not available.
+3. Send several chat messages quickly: only the first one makes an SMS (at most one per claim per hour), all show in the app.
+
+### Real push on a phone (needs a development build)
+
+Expo Go cannot receive push on Android, so real push needs a development build of the app once. All free:
+1. Create an account on expo.dev. In `mobile/`, run `eas init` (from `npm i -g eas-cli`). It adds
+   `extra.eas.projectId` to `app.json`.
+2. In the Firebase console, create a project and add an Android app with package `com.garuka.app`.
+   Download `google-services.json` into `mobile/` and add `"googleServicesFile": "./google-services.json"`
+   under `expo.android` in `app.json`.
+3. Firebase → Project settings → Service accounts → **Generate new private key**. Upload that file to Expo with
+   `eas credentials` → Android → Google Service Account → FCM V1. Do not commit the key (it is in `.gitignore`).
+4. In `mobile/`: `node node_modules/expo/bin/cli install expo-dev-client`, then
+   `eas build --profile development --platform android`. Install the APK it gives you, then `npm start` as usual.
+5. In `backend/.env` set `PUSH_PROVIDER=expo` and restart the API. Sign in on the phone and allow notifications.
+
+If `eas` fails because of the `&` in the folder name, rename the folder to `Lost-Found`.
+
+## Stage 5 decisions
+
+- **Push goes through Expo Push Service** (approved), which delivers to Firebase Cloud Messaging on Android
+  (SRS 7.1) and to Apple's service on iOS. The server needs no Firebase SDK.
+- **SMS fallback (FR-31)** is used when a person has no phone registered for push, has turned notifications off,
+  or their push token is dead (app uninstalled). Only important updates go by SMS (approved): new matches, claim
+  updates and handover reminders. Chat sends at most **one "new message" SMS per claim per hour**, never the text.
+  A person who has push but no data at that moment gets the push when they are back online (FCM keeps it).
+- **Privacy:** push and SMS texts never name the item, the other person or a message's content, because anyone
+  holding the phone can read them. The details are in the app, behind sign-in.
+- **Top 5 matches (FR-17, SRS 7.5):** for each lost report, only the 5 best matches are announced, in one
+  notification per run ("3 possible matches…"). A match is announced once, even if the report is edited later.
+  Matches that existed before this stage were marked as already announced, so nobody gets a flood of old ones.
+- **Handover reminders (FR-30):** when an approved claim is not handed over, both sides are reminded every 24 hours,
+  at most 3 times.
+- **Delivery is reliable without a job queue:** every notification is saved first (it is also the in-app list), then
+  a worker sends it right away and retries failed sends with growing gaps, up to 5 times. Several API servers can
+  run together without sending twice. This replaces BullMQ for now, like the matching sweep.
+- **Kept 90 days**, then deleted (NFR-12). Deleting an account deletes its notifications and push tokens.
+- **On log-out** the phone's push token is removed, so the next person using that phone gets nothing meant for you.
+- **Station items:** claims on items left at a handover point notify all staff of that station.
+- Kinyarwanda notification texts are drafts and need review by a native speaker.
+
 ## Stage 4 decisions
 
 - **A claim is linked to the owner's lost report** of the same category, because that report holds the secret detail. Someone who sees an item but never reported a loss is asked to report it first.
@@ -110,7 +158,7 @@ Manual check of stage 4 (claims), with an owner phone A and a finder phone B:
 - **When it runs:** right after a report is created or edited (so acceptance criterion 3, "within 1 minute", is met at once), plus a catch-up sweep every 2 minutes. This replaces a Redis job queue (BullMQ) for now; it can be moved to a queue when traffic grows.
 - **Owner sees only the public view** of a matched item. Details come after a verified claim (stage 4).
 - **Dismissed matches never come back** (FR-20), even if a report is edited.
-- **Not yet:** image similarity (FR-19) is a "Should" item for Phase 2. Push/SMS alerts for new matches come in stage 5; for now matches show in the app.
+- **Not yet:** image similarity (FR-19) is a "Should" item for Phase 2. Push/SMS alerts for new matches were added in stage 5.
 - **Light/dark mode:** Profile → Appearance. Default follows the phone.
 
 ## Stage 2 decisions
