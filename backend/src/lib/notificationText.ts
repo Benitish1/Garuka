@@ -22,10 +22,12 @@ export const NOTIFICATION_TYPES = [
   'handover_reminder',
   'item_returned',
   'message',
+  'report_removed',
+  'items_unclaimed',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
-type Data = { count?: number; attemptsLeft?: number };
+type Data = { count?: number; attemptsLeft?: number; days?: number };
 type Texts = Record<NotificationType, (d: Data) => string>;
 
 const en: Texts = {
@@ -46,6 +48,8 @@ const en: Texts = {
   handover_reminder: () => 'Your item handover is not finished yet. Open Garuka to complete it.',
   item_returned: () => 'The item was handed over. Thank you for using Garuka!',
   message: () => 'You have a new message about a claim. Open Garuka to read it.',
+  report_removed: () => 'One of your reports was removed by Garuka for breaking the rules.',
+  items_unclaimed: (d) => `Items at your station have been unclaimed for ${d.days ?? 60} days: ${d.count ?? 1}. Open Garuka to dispose of or donate them.`,
 };
 
 const rw: Texts = {
@@ -66,6 +70,8 @@ const rw: Texts = {
   handover_reminder: () => 'Gusubiza ikintu ntibirarangira. Fungura Garuka ubirangize.',
   item_returned: () => 'Ikintu cyasubijwe nyiracyo. Murakoze gukoresha Garuka!',
   message: () => 'Ufite ubutumwa bushya ku gisabwa. Fungura Garuka ubusome.',
+  report_removed: () => 'Imwe muri raporo zawe yakuweho na Garuka kubera kutubahiriza amategeko.',
+  items_unclaimed: (d) => `Ibintu biri kuri sitasiyo yawe bimaze iminsi ${d.days ?? 60} nta wubisaba: ${d.count ?? 1}. Fungura Garuka ubyiteho.`,
 };
 
 const TEXTS: Record<string, Texts> = { en, rw };

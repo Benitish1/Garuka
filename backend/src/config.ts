@@ -18,6 +18,8 @@ const schema = z.object({
   UPLOAD_DIR: z.string().default('uploads'),
   PUSH_PROVIDER: z.enum(['console', 'expo']).default('console'),
   EXPO_ACCESS_TOKEN: z.string().optional(),
+  /** FR-34: days before an unclaimed item at a station can be disposed of or donated. */
+  UNCLAIMED_DAYS: z.coerce.number().int().min(7).max(365).default(60),
 });
 
 const parsed = schema.safeParse(process.env);
