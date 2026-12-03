@@ -1,17 +1,19 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link, router, Stack } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReportCard } from '@/components/ReportCard';
-import { Body, Tile, Title } from '@/components/ui';
+import { Body, Button, Tile, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useClaims } from '@/lib/claims';
 import { useNotifications } from '@/lib/notifications';
 import { shortDate } from '@/lib/format';
-import { removeFromOutbox, retryItem } from '@/lib/outbox';
+import { dropPhotos, removeFromOutbox, retryItem, sendNow } from '@/lib/outbox';
 import { useMyReports } from '@/lib/reports';
 import { useTheme } from '@/lib/appearance';
+import { showDialog } from '@/lib/dialog';
 import { radius, space, TAP } from '@/lib/theme';
 
 export default function Home() {
@@ -22,12 +24,34 @@ export default function Home() {
   const { claims, actionCount } = useClaims();
   const { unread } = useNotifications();
 
+  const [sending, setSending] = useState(false);
+  const waiting = pending.filter((p) => p.status !== 'failed');
+  const reason = waiting.find((p) => p.lastError)?.lastError;
+
+  async function onSendNow() {
+    if (!user) return;
+    setSending(true);
+    try {
+      await sendNow(user.id);
+      await refresh();
+    } finally {
+      setSending(false);
+    }
+  }
+
   function onFailed(clientId: string, error: string | null) {
-    Alert.alert(t('status.failed'), t(`errors.${error}`, { defaultValue: t('errors.generic') }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('report.deleteDraft'), style: 'destructive', onPress: () => removeFromOutbox(clientId) },
-      { text: t('report.retry'), onPress: () => user && retryItem(user.id, clientId) },
-    ]);
+    if (!user) return;
+    showDialog({
+      title: t('status.failed'),
+      message: t(`errors.${error}`, { defaultValue: t('errors.generic') }),
+      buttons: [
+        error === 'photo_missing'
+          ? { text: t('report.sendWithoutPhotos'), onPress: () => dropPhotos(user.id, clientId) }
+          : { text: t('report.retry'), onPress: () => retryItem(user.id, clientId) },
+        { text: t('report.deleteDraft'), style: 'destructive', onPress: () => removeFromOutbox(clientId) },
+        { text: t('common.cancel'), style: 'cancel' },
+      ],
+    });
   }
 
   return (
@@ -93,6 +117,17 @@ export default function Home() {
             <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
               <MaterialCommunityIcons name="wifi-off" size={20} color={c.textMuted} />
               <Body muted>{t('home.offline')}</Body>
+            </View>
+          ) : null}
+
+          {waiting.length ? (
+            <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md, gap: space.sm, borderLeftWidth: 6, borderLeftColor: c.lost }}>
+              <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+                <MaterialCommunityIcons name="cloud-upload-outline" size={26} color={c.lost} />
+                <Text style={{ color: c.text, fontSize: 18, fontWeight: '700', flex: 1 }}>{t('home.waitingCount', { count: waiting.length })}</Text>
+              </View>
+              {reason ? <Body muted>{t(`home.waitReason.${reason}`, { defaultValue: t('home.waitReason.generic') })}</Body> : null}
+              <Button icon="send" title={t('home.sendNow')} loading={sending} onPress={onSendNow} />
             </View>
           ) : null}
 

@@ -43,14 +43,27 @@ export const tokenStore = {
   },
 };
 
+const REQUEST_TIMEOUT_MS = 20_000;
+const UPLOAD_TIMEOUT_MS = 90_000;
+
+/** fetch that gives up after a while, so a dead connection never leaves a request (or the outbox) hanging. */
+async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } catch (e) {
+    if (__DEV__) console.warn(`[api] ${init.method ?? 'GET'} ${url} failed:`, (e as Error)?.message ?? e);
+    throw new ApiError(0, ctrl.signal.aborted ? 'timeout' : 'network');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function raw(path: string, init: RequestInit & { auth?: boolean } = {}): Promise<Response> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
   if (init.auth !== false && accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  try {
-    return await fetch(API_URL + path, { ...init, headers: { ...headers, ...(init.headers as any) } });
-  } catch {
-    throw new ApiError(0, 'network');
-  }
+  return fetchWithTimeout(API_URL + path, { ...init, headers: { ...headers, ...(init.headers as any) } }, REQUEST_TIMEOUT_MS);
 }
 
 /** Exchange the stored refresh token for new tokens. Concurrent callers share one request. */
@@ -98,15 +111,11 @@ export async function uploadPhoto(uri: string, thumbUri: string): Promise<{ id: 
     // React Native's FormData accepts { uri, name, type } file parts.
     form.append('photo', { uri, name: 'photo.jpg', type: 'image/jpeg' } as any);
     form.append('thumb', { uri: thumbUri, name: 'thumb.jpg', type: 'image/jpeg' } as any);
-    try {
-      return await fetch(API_URL + '/photos', {
-        method: 'POST',
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-        body: form,
-      });
-    } catch {
-      throw new ApiError(0, 'network');
-    }
+    return fetchWithTimeout(
+      API_URL + '/photos',
+      { method: 'POST', headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, body: form },
+      UPLOAD_TIMEOUT_MS,
+    );
   };
   let res = await send();
   if (res.status === 401 && (await refreshSession())) res = await send();
