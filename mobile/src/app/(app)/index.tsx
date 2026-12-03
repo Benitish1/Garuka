@@ -85,6 +85,7 @@ export default function Home() {
           />
         ) : null}
         <Tile icon="view-grid-outline" title={t('browse.title')} subtitle={t('browse.subtitle')} onPress={() => router.push('/browse')} />
+        <Tile icon="map-marker-radius" title={t('stations.title')} subtitle={t('stations.tileHint')} onPress={() => router.push('/stations')} />
 
         <View style={{ marginTop: space.md, gap: space.sm }}>
           <Title>{t('home.myReports')}</Title>

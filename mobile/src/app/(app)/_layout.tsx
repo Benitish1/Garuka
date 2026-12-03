@@ -24,6 +24,7 @@ export default function AppLayout() {
       <Stack.Screen name="claims/[id]/chat" options={{ title: t('claim.chat') }} />
       <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
       <Stack.Screen name="station" options={{ title: t('station.title') }} />
+      <Stack.Screen name="stations" options={{ title: t('stations.title') }} />
     </Stack>
   );
 }
