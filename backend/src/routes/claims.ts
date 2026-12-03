@@ -6,6 +6,7 @@ import { pool, withTransaction } from '../db.js';
 import { audit } from '../lib/audit.js';
 import { decrypt, encrypt, randomDigits, safeEqual } from '../lib/crypto.js';
 import { HttpError } from '../lib/errors.js';
+import { kickDelivery, notify, verifierIds } from '../lib/notify.js';
 import { photosFor } from '../lib/reportSchemas.js';
 import { parseBody } from '../lib/validate.js';
 import { requireAuth, type AuthUser } from '../middleware/auth.js';
@@ -53,6 +54,14 @@ async function loadClaim(id: string, u: AuthUser, db: Pool | PoolClient = pool, 
   const role = c && roleOf(c, u);
   if (!c || !role) throw new HttpError(404, 'not_found');
   return { c, role };
+}
+
+/** Notification data for a claim: the app opens the claim from it (FR-30). */
+const about = (c: any) => ({ claimId: c.id, category: c.found_category });
+
+/** Everyone on a claim (owner, finder or station staff) except the person acting. */
+async function othersOn(c: any, me: string, db: Pool | PoolClient = pool): Promise<string[]> {
+  return [c.owner_id, ...(await verifierIds(c, db))].filter((id) => id !== me);
 }
 
 function needRole(role: Role, wanted: Role) {
@@ -198,6 +207,8 @@ claimsRouter.post('/', async (req, res) => {
   if (match) await pool.query(`UPDATE matches SET status = 'claimed', updated_at = now() WHERE id = $1 AND status = 'suggested'`, [match.id]);
   await audit(me, 'claim.created', { type: 'claim', id }, { foundId: f.id });
   const { c, role } = await loadClaim(id, req.user!);
+  await notify(await othersOn(c, me), 'claim_new', about(c));
+  kickDelivery();
   res.status(201).json({ claim: await claimView(c, role, req.user!) });
 });
 
@@ -246,7 +257,9 @@ claimsRouter.post('/:id/questions', async (req, res) => {
     if (last && !last.verdict) throw new HttpError(409, 'question_open');
     await db.query('INSERT INTO claim_questions (claim_id, asked_by, question) VALUES ($1, $2, $3)', [c.id, req.user!.id, question]);
     await db.query('UPDATE claims SET updated_at = now() WHERE id = $1', [c.id]);
+    await notify(c.owner_id, 'claim_question', about(c), db);
   });
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -262,7 +275,10 @@ claimsRouter.post('/:id/answer', async (req, res) => {
     if (!last || last.answered_at) throw new HttpError(409, 'no_open_question');
     await db.query('UPDATE claim_questions SET answer_enc = $2, answered_at = now() WHERE id = $1', [last.id, encrypt(answer)]);
     await db.query('UPDATE claims SET updated_at = now() WHERE id = $1', [c.id]);
+    // Tell whoever asked; if that account is gone, every verifier.
+    await notify(last.asked_by ? [last.asked_by] : await verifierIds(c, db), 'claim_answer', about(c), db);
   });
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -294,6 +310,7 @@ claimsRouter.post('/:id/verify', async (req, res) => {
         [c.id, atStation, atStation ? me : null, atStation ? new Date() : null, encrypt(randomDigits(6))],
       );
       await audit(me, 'claim.approved', { type: 'claim', id: c.id }, {}, db);
+      await notify(c.owner_id, 'claim_approved', about(c), db);
     } else {
       const attempts = c.attempts + 1;
       const locked = attempts >= MAX_CLAIM_ATTEMPTS;
@@ -303,8 +320,10 @@ claimsRouter.post('/:id/verify', async (req, res) => {
         await db.query(`INSERT INTO flags (target_type, target_id, reason) VALUES ('claim', $1, 'Claim locked after ${MAX_CLAIM_ATTEMPTS} wrong answers')`, [c.id]);
         await audit(me, 'claim.locked', { type: 'claim', id: c.id }, { attempts }, db);
       }
+      await notify(c.owner_id, locked ? 'claim_locked' : 'claim_wrong', { ...about(c), attemptsLeft: MAX_CLAIM_ATTEMPTS - attempts }, db);
     }
   });
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -317,6 +336,8 @@ claimsRouter.post('/:id/reject', async (req, res) => {
   needStatus(c, 'pending');
   await pool.query(`UPDATE claims SET status = 'rejected', reject_reason = $2, decided_by = $3, decided_at = now(), updated_at = now() WHERE id = $1`, [c.id, reason ?? null, req.user!.id]);
   await audit(req.user!.id, 'claim.rejected', { type: 'claim', id: c.id });
+  await notify(c.owner_id, 'claim_rejected', about(c));
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -325,6 +346,8 @@ claimsRouter.post('/:id/withdraw', async (req, res) => {
   needRole(role, 'owner');
   needStatus(c, 'pending', 'approved');
   await pool.query(`UPDATE claims SET status = 'withdrawn', updated_at = now() WHERE id = $1`, [c.id]);
+  await notify(await othersOn(c, req.user!.id), 'claim_withdrawn', about(c));
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -343,6 +366,8 @@ claimsRouter.put('/:id/handover', async (req, res) => {
     [c.id, b.stationId, b.note ?? null, req.user!.id],
   );
   await pool.query('UPDATE claims SET updated_at = now() WHERE id = $1', [c.id]);
+  await notify(await othersOn(c, req.user!.id), 'handover_proposed', about(c));
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -354,6 +379,8 @@ claimsRouter.post('/:id/handover/accept', async (req, res) => {
   if (h.proposed_by === req.user!.id) throw new HttpError(409, 'cannot_accept_own_proposal');
   await pool.query('UPDATE handovers SET accepted_at = now() WHERE claim_id = $1', [c.id]);
   await pool.query('UPDATE claims SET updated_at = now() WHERE id = $1', [c.id]);
+  await notify(await othersOn(c, req.user!.id), 'handover_accepted', about(c));
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -382,15 +409,19 @@ claimsRouter.post('/:id/confirm-handover', async (req, res) => {
     await db.query(`UPDATE found_reports SET status = 'returned', updated_at = now() WHERE id = $1`, [c.found_id]);
     if (c.match_id) await db.query(`UPDATE matches SET status = 'claimed', updated_at = now() WHERE id = $1`, [c.match_id]);
     // Other people's open claims on this item end here.
-    await db.query(
+    const ended = await db.query(
       `UPDATE claims SET status = 'rejected', reject_reason = 'item_returned', updated_at = now()
-        WHERE found_id = $1 AND id <> $2 AND status IN ('pending', 'approved')`,
+        WHERE found_id = $1 AND id <> $2 AND status IN ('pending', 'approved')
+        RETURNING id, owner_id`,
       [c.found_id, c.id],
     );
+    for (const o of ended.rows) await notify(o.owner_id, 'claim_rejected', { claimId: o.id, category: c.found_category }, db);
+    await notify(await othersOn(c, me, db), 'item_returned', about(c), db);
     // FR-37: confirmed returns raise the finder's trust score.
     if (c.finder_id) await db.query('UPDATE users SET trust_score = trust_score + 1 WHERE id = $1', [c.finder_id]);
     await audit(me, 'claim.returned', { type: 'claim', id: c.id }, { method: role === 'owner' ? 'owner' : 'code' }, db);
   });
+  kickDelivery();
   await respond(req, res, req.params.id);
 });
 
@@ -435,5 +466,7 @@ claimsRouter.post('/:id/messages', async (req, res) => {
   if (recent.rows[0].n >= MESSAGES_PER_MINUTE) throw new HttpError(429, 'too_many_messages');
   const { rows } = await pool.query('INSERT INTO messages (claim_id, sender_id, body) VALUES ($1, $2, $3) RETURNING id, created_at', [c.id, req.user!.id, body]);
   await pool.query('UPDATE claims SET updated_at = now() WHERE id = $1', [c.id]);
+  await notify(await othersOn(c, req.user!.id), 'message', about(c));
+  kickDelivery();
   res.status(201).json({ message: { id: rows[0].id, body, createdAt: rows[0].created_at, from: 'me' } });
 });

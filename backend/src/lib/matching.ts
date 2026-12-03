@@ -1,4 +1,5 @@
 import { pool } from '../db.js';
+import { kickDelivery, notifyNewMatches } from './notify.js';
 
 /**
  * Matching engine (FR-16, FR-17, FR-20, SRS 7.5).
@@ -63,7 +64,7 @@ export type ReportSide = 'lost' | 'found';
 
 /**
  * Compare one report with every open report of the other kind, and save the matches.
- * Returns the ids of matches that are new (for notifications in stage 5).
+ * Returns the ids of matches that are new.
  */
 export async function runMatching(side: ReportSide, reportId: string): Promise<string[]> {
   const col = side === 'lost' ? 'l.id' : 'f.id';
@@ -92,10 +93,14 @@ export async function runMatching(side: ReportSide, reportId: string): Promise<s
   return rows.map((r) => r.id);
 }
 
-/** Run matching without failing the request that triggered it; the sweep retries later. */
+/**
+ * Run matching without failing the request that triggered it; the sweep retries later.
+ * New matches are announced to their owners at once (FR-17).
+ */
 export async function tryMatching(side: ReportSide, reportId: string): Promise<void> {
   try {
-    await runMatching(side, reportId);
+    const created = await runMatching(side, reportId);
+    if (created.length && (await notifyNewMatches())) kickDelivery();
   } catch (e) {
     console.error(`Matching failed for ${side} ${reportId}:`, (e as Error).message);
   }
@@ -115,6 +120,8 @@ export async function sweep(limit = 200): Promise<number> {
       n++;
     }
   }
+  // Also catches matches that were not announced because a run above, or an earlier notify, failed.
+  if (await notifyNewMatches()) kickDelivery();
   return n;
 }
 
