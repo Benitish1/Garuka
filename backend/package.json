@@ -9,10 +9,13 @@
     "set-role": "node --import tsx src/scripts/set-role.ts",
     "test": "node node_modules/vitest/vitest.mjs run",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
-    "seed:stations": "node --import tsx src/scripts/seed-stations.ts"
+    "seed:stations": "node --import tsx src/scripts/seed-stations.ts",
+    "build": "node node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "start:prod": "node --enable-source-maps dist/index.js"
   },
   "type": "module",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",

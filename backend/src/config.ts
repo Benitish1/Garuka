@@ -16,6 +16,13 @@ const schema = z.object({
   AT_API_KEY: z.string().optional(),
   AT_SENDER_ID: z.string().optional(),
   UPLOAD_DIR: z.string().default('uploads'),
+  STORAGE: z.enum(['local', 's3']).default('local'),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('auto'),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_FORCE_PATH_STYLE: z.stringbool().default(false),
   PUSH_PROVIDER: z.enum(['console', 'expo']).default('console'),
   EXPO_ACCESS_TOKEN: z.string().optional(),
   /** FR-34: days before an unclaimed item at a station can be disposed of or donated. */
@@ -32,6 +39,14 @@ export const config = parsed.data;
 
 if (config.NODE_ENV === 'production' && config.SMS_PROVIDER === 'console') {
   console.error('SMS_PROVIDER=console is not allowed in production');
+  process.exit(1);
+}
+if (config.STORAGE === 's3' && !(config.S3_BUCKET && config.S3_ACCESS_KEY_ID && config.S3_SECRET_ACCESS_KEY)) {
+  console.error('STORAGE=s3 needs S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY');
+  process.exit(1);
+}
+if (config.NODE_ENV === 'production' && config.STORAGE === 'local') {
+  console.error('STORAGE=local is not allowed in production: set STORAGE=s3 (photos must survive server rebuilds)');
   process.exit(1);
 }
 if (config.NODE_ENV === 'production' && config.PUSH_PROVIDER === 'console') {

@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "garuka",
+      "credentials": [{ "accessKey": "garuka", "secretKey": "garuka-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
