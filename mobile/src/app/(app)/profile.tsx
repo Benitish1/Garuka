@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, View } from 'react-native';
 import { TRANSPORT_ICONS } from '@/components/transport';
-import { Body, Button, ErrorText, Field, Label, Screen, Tile } from '@/components/ui';
+import { Body, Button, ErrorText, Field, Label, Screen, Tile, TrustBadge } from '@/components/ui';
 import { currentLanguage, LANGUAGES } from '@/i18n';
 import { Chip, ChipRow } from '@/components/forms';
 import { errorKey } from '@/lib/api';
@@ -14,7 +14,7 @@ import { space } from '@/lib/theme';
 export default function Profile() {
   const { t } = useTranslation();
   const { user, updateUser, chooseLanguage, logout, deleteAccount } = useAuth();
-  const { pref, setPref } = useAppearance();
+  const { pref, setPref, dataSaver, setDataSaver } = useAppearance();
   const [name, setName] = useState(user?.name ?? '');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,6 +83,14 @@ export default function Profile() {
         </View>
       ) : null}
 
+      {user.role === 'driver' || user.trustScore > 0 ? (
+        <View style={{ gap: space.sm }}>
+          <Label>{t('trust.title')}</Label>
+          <TrustBadge count={user.trustScore} />
+          <Body muted>{t('trust.hint')}</Body>
+        </View>
+      ) : null}
+
       <View style={{ gap: space.sm }}>
         <Label>{t('profile.language')}</Label>
         {LANGUAGES.map((l) => (
@@ -97,6 +105,17 @@ export default function Profile() {
             <Chip key={m} icon={m === 'system' ? 'cellphone-cog' : m === 'light' ? 'white-balance-sunny' : 'weather-night'} label={t(`profile.theme.${m}`)} selected={pref === m} onPress={() => setPref(m)} />
           ))}
         </ChipRow>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Label>{t('profile.dataSaver')}</Label>
+        <Tile
+          icon={dataSaver ? 'signal-cellular-1' : 'signal-cellular-3'}
+          title={dataSaver ? t('profile.dataSaverOn') : t('profile.dataSaverOff')}
+          subtitle={t('profile.dataSaverHint')}
+          selected={dataSaver}
+          onPress={() => setDataSaver(!dataSaver)}
+        />
       </View>
 
       <ErrorText>{error}</ErrorText>

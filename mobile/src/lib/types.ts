@@ -132,6 +132,8 @@ export interface ClaimSummary {
 export interface Claim {
   id: string;
   role: 'owner' | 'verifier';
+  /** FR-37: for the owner, how many items the finder has returned; null otherwise. */
+  finderTrust: number | null;
   status: ClaimStatus;
   attempts: number;
   attemptsLeft: number;

@@ -9,9 +9,9 @@ import { api, photoSource } from '@/lib/api';
 import { CATEGORIES, CATEGORY_ICONS, MAX_PHOTOS, TRIP_ICONS, TRIP_TYPES, type Category, type TripType } from '@/lib/catalog';
 import { cacheGet, cacheSet } from '@/lib/db';
 import { pickPhoto, takePhoto, type LocalPhoto } from '@/lib/photos';
-import { useTheme } from '@/lib/appearance';
+import { useAppearance, useTheme } from '@/lib/appearance';
 import { font, radius, space, TAP } from '@/lib/theme';
-import type { GeoPoint, Station } from '@/lib/types';
+import type { GeoPoint, Photo, Station } from '@/lib/types';
 import { Body, Button, Label, Tile, type IconName } from './ui';
 
 /** Small selectable pill. */
@@ -293,6 +293,32 @@ export function StationPicker({ value, onChange, near }: { value: string | null;
         />
       ))}
     </View>
+  );
+}
+
+/**
+ * A report photo, full size. In data-saver mode (NFR-5) only the thumbnail loads, with a tap to load the full photo.
+ */
+export function ItemPhoto({ photo, size }: { photo: Photo; size: number }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const { dataSaver } = useAppearance();
+  const [full, setFull] = useState(false);
+  const showFull = !!photo.url && (!dataSaver || full);
+  return (
+    <Pressable
+      disabled={showFull || !photo.url}
+      onPress={() => setFull(true)}
+      accessibilityRole={showFull ? 'image' : 'button'}
+      accessibilityLabel={showFull ? undefined : t('profile.loadFullPhoto')}
+    >
+      <RemotePhoto path={showFull ? photo.url! : photo.thumbUrl} size={size} />
+      {!showFull && photo.url ? (
+        <View style={{ position: 'absolute', right: 6, bottom: 6, backgroundColor: c.surface, borderRadius: 14, padding: 4 }}>
+          <MaterialCommunityIcons name="magnify-plus-outline" size={20} color={c.text} />
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 

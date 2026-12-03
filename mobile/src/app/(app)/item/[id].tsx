@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { RemotePhoto } from '@/components/forms';
+import { ItemPhoto } from '@/components/forms';
 import { Body, Button, ErrorText, Label, Screen, Title } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
 import { useTheme } from '@/lib/appearance';
@@ -32,7 +32,7 @@ export default function FoundItem() {
       <Title>{item.category === 'other' && item.categoryOther ? item.categoryOther : t(`categories.${item.category}`)}</Title>
       {item.photos.length ? (
         <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>
-          {item.photos.map((p) => <RemotePhoto key={p.id} path={p.url ?? p.thumbUrl} size={200} />)}
+          {item.photos.map((p) => <ItemPhoto key={p.id} photo={p} size={200} />)}
         </ScrollView>
       ) : null}
       {item.photosHidden ? (

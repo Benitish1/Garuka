@@ -3,8 +3,8 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { Chip, ChipRow, RemotePhoto, StationPicker } from '@/components/forms';
-import { Body, Button, ErrorText, Field, Label, Screen, Title } from '@/components/ui';
+import { Chip, ChipRow, ItemPhoto, RemotePhoto, StationPicker } from '@/components/forms';
+import { Body, Button, ErrorText, Field, Label, Screen, Title, TrustBadge } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
 import { useTheme } from '@/lib/appearance';
 import { useReportAbuse } from '@/lib/claims';
@@ -100,6 +100,7 @@ export default function ClaimScreen() {
       />
       <Title>{itemTitle}</Title>
       <Body muted>{t(`claim.status.${claim.status}`)}</Body>
+      {claim.finderTrust != null ? <TrustBadge count={claim.finderTrust} /> : null}
       <ErrorText>{error}</ErrorText>
 
       {/* ---------- Final states ---------- */}
@@ -263,7 +264,7 @@ export default function ClaimScreen() {
           <Label>{t('claim.itemDetails')}</Label>
           {claim.found.photos?.length ? (
             <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>
-              {claim.found.photos.map((p) => <RemotePhoto key={p.id} path={p.url ?? p.thumbUrl} size={140} />)}
+              {claim.found.photos.map((p) => <ItemPhoto key={p.id} photo={p} size={140} />)}
             </ScrollView>
           ) : null}
           <Line label={t('form.color')} value={claim.found.color} />

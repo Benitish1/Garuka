@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/lib/appearance';
 import { font, radius, space, TAP } from '@/lib/theme';
 
@@ -98,6 +99,21 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         {...props}
         style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.surface }, props.style]}
       />
+    </View>
+  );
+}
+
+/** FR-37: a finder's confirmed returns, shown as a badge. */
+export function TrustBadge({ count }: { count: number }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const trusted = count > 0;
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', alignSelf: 'flex-start', paddingVertical: space.xs, paddingHorizontal: space.md, borderRadius: 20, backgroundColor: c.surface, borderWidth: 1, borderColor: trusted ? c.success : c.border }}>
+      <MaterialCommunityIcons name={trusted ? 'shield-check' : 'shield-outline'} size={22} color={trusted ? c.success : c.textMuted} />
+      <Text style={{ color: c.text, fontSize: font.small, fontWeight: '700' }}>
+        {trusted ? t('trust.badge', { n: count }) : t('trust.new')}
+      </Text>
     </View>
   );
 }

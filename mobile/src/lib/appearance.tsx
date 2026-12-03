@@ -6,13 +6,17 @@ import { palettes, type Theme } from './theme';
 /** NFR-7: light and dark mode. "system" follows the phone's setting. */
 export type ThemePref = 'system' | 'light' | 'dark';
 const KEY = 'garuka.theme';
+/** NFR-5: data-saver mode loads photo thumbnails only. */
+const DATA_SAVER_KEY = 'garuka.dataSaver';
 
 interface Ctx {
   pref: ThemePref;
   setPref(p: ThemePref): void;
+  dataSaver: boolean;
+  setDataSaver(on: boolean): void;
 }
 
-const AppearanceContext = createContext<Ctx>({ pref: 'system', setPref: () => {} });
+const AppearanceContext = createContext<Ctx>({ pref: 'system', setPref: () => {}, dataSaver: false, setDataSaver: () => {} });
 
 function applyNative(p: ThemePref) {
   // Also switch native parts (alerts, keyboard, date pickers) to match.
@@ -21,6 +25,7 @@ function applyNative(p: ThemePref) {
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>('system');
+  const [dataSaver, setDataSaverState] = useState(false);
 
   useEffect(() => {
     SecureStore.getItemAsync(KEY).then((v) => {
@@ -29,6 +34,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         applyNative(v);
       }
     });
+    SecureStore.getItemAsync(DATA_SAVER_KEY).then((v) => setDataSaverState(v === '1'));
   }, []);
 
   const setPref = (p: ThemePref) => {
@@ -37,7 +43,12 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     void SecureStore.setItemAsync(KEY, p);
   };
 
-  return <AppearanceContext.Provider value={{ pref, setPref }}>{children}</AppearanceContext.Provider>;
+  const setDataSaver = (on: boolean) => {
+    setDataSaverState(on);
+    void SecureStore.setItemAsync(DATA_SAVER_KEY, on ? '1' : '0');
+  };
+
+  return <AppearanceContext.Provider value={{ pref, setPref, dataSaver, setDataSaver }}>{children}</AppearanceContext.Provider>;
 }
 
 export function useAppearance() {

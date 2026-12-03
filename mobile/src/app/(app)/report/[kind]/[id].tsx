@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
-import { RemotePhoto, StationPicker } from '@/components/forms';
+import { ItemPhoto, StationPicker } from '@/components/forms';
 import { Body, Button, ErrorText, Label, Screen, Title } from '@/components/ui';
 import { api, errorKey } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -94,7 +94,7 @@ export default function ReportDetail() {
 
       {report.photos.length ? (
         <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>
-          {report.photos.map((p) => <RemotePhoto key={p.id} path={p.url ?? p.thumbUrl} size={160} />)}
+          {report.photos.map((p) => <ItemPhoto key={p.id} photo={p} size={160} />)}
         </ScrollView>
       ) : null}
 
